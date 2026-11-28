@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  allowedDevOrigins: ['gweilo.local'],
   async redirects() {
     // Resolve legacy admin links before rendering the client-side access gate.
     return [

@@ -17,19 +17,17 @@ type MatchRowProps = {
 };
 
 export function MatchRow({ type, players }: MatchRowProps) {
-	const firstSide = type === "doubles" ? players.slice(0, 2) : players.slice(0, 1);
-	const secondSide = type === "doubles" ? players.slice(2, 4) : players.slice(1, 2);
+	const firstSide =
+		type === "doubles" ? players.slice(0, 2) : players.slice(0, 1);
+	const secondSide =
+		type === "doubles" ? players.slice(2, 4) : players.slice(1, 2);
 	const isExhibition = players.some((player) => player.isPlaceholder);
 	const label = `${type === "doubles" ? "Dubl" : "Singl"}, ${sideName(
 		firstSide,
 	)} protiv ${sideName(secondSide)}${isExhibition ? ", bez ELO-a" : ""}`;
 
 	return (
-		<div
-			className="py-3"
-			role="group"
-			aria-label={label}
-		>
+		<div className="py-3" role="group" aria-label={label}>
 			{isExhibition && (
 				<p className="mb-2 text-center text-ios-label-9 font-bold uppercase tracking-[0.12em] text-[rgb(var(--ds-native-amber))]">
 					Bez ELO-a
@@ -39,7 +37,7 @@ export function MatchRow({ type, players }: MatchRowProps) {
 				<MatchSide players={firstSide} alignment="right" />
 				<span
 					aria-hidden="true"
-					className="w-5 shrink-0 text-center text-ios-caption2 font-black text-[rgb(var(--ds-native-muted))]"
+					className="w-5 shrink-0 text-center text-[11px] font-black text-[rgb(var(--ds-native-muted))]"
 				>
 					VS
 				</span>
@@ -58,7 +56,7 @@ function MatchSide({
 }) {
 	const names = (
 		<span
-			className={`min-w-0 text-ios-caption font-semibold leading-4 ${
+			className={`min-w-0 text-[12px] font-semibold leading-4 ${
 				alignment === "right" ? "text-right" : "text-left"
 			}`}
 		>
@@ -94,9 +92,13 @@ function AvatarStack({ players }: { players: Player[] }) {
 			{players.map((player) => (
 				<Avatar
 					key={player.id}
-					className="size-[30px] border-[1.5px] border-[rgb(var(--ds-native-background))]"
+					className="size-[30px] ring-1 ring-[rgb(var(--ds-native-purple)/0.35)]"
 				>
-					<AvatarImage src={player.avatar ?? undefined} alt="" />
+					<AvatarImage
+						src={player.avatar ?? undefined}
+						fallbackSeed={player.name}
+						alt=""
+					/>
 					<AvatarFallback className="bg-ds-surface-raised text-ios-label-10 font-semibold text-[rgb(var(--ds-native-bone))]">
 						{player.name.charAt(0).toUpperCase()}
 					</AvatarFallback>

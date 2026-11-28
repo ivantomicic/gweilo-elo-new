@@ -19,5 +19,10 @@ export async function GET(request: Request) {
 		await supabase.auth.exchangeCodeForSession(code);
 	}
 
-	return NextResponse.redirect(new URL(nextPath, requestUrl.origin));
+	// Next.js can report its internal localhost origin behind the local proxy.
+	const origin =
+		process.env.NODE_ENV === "development"
+			? process.env.NEXT_PUBLIC_SITE_URL || requestUrl.origin
+			: requestUrl.origin;
+	return NextResponse.redirect(new URL(nextPath, origin));
 }

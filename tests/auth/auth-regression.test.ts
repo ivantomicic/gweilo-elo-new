@@ -16,17 +16,19 @@ test("background active-session checks cannot sign the user out", () => {
 	]) {
 		const source = readFileSync(file, "utf8");
 		assert.doesNotMatch(source, /auth\.signOut/, file);
-		assert.match(source, /authenticatedFetch/, file);
+		assert.match(source, /authenticatedFetch|fetchClientResource/, file);
 	}
+	assert.match(readFileSync("lib/client/resources.ts", "utf8"), /authenticatedFetch/);
 });
 
 test("the root layout owns exactly one active-session poller", () => {
 	const layout = readFileSync("app/layout.tsx", "utf8");
-	const providers = layout.match(/<ActiveSessionProvider>/g) ?? [];
+	const shell = readFileSync("app/client-shell.tsx", "utf8");
+	const providers = `${layout}\n${shell}`.match(/<ActiveSessionProvider>/g) ?? [];
 
 	assert.equal(providers.length, 1);
 	assert.match(
-		layout,
+		shell,
 		/<ActiveSessionProvider>[\s\S]*\{children\}[\s\S]*<MobileNav\s*\/>[\s\S]*<\/ActiveSessionProvider>/,
 	);
 });

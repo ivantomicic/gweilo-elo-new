@@ -32,3 +32,21 @@ export async function fetchAllQueryPages<T>(
 		}
 	}
 }
+
+/** Bound URL length as well as response size for growing history lookups. */
+export async function fetchQueryByIds<T>(
+	ids: string[],
+	fetchPage: (ids: string[], from: number, to: number) => PromiseLike<SupabasePageResult<T>>,
+): Promise<T[]> {
+	const uniqueIds = [...new Set(ids)];
+	const rows: T[] = [];
+	for (let offset = 0; offset < uniqueIds.length; offset += 400) {
+		const requests: Promise<T[]>[] = [];
+		for (let start = offset; start < Math.min(offset + 400, uniqueIds.length); start += 100) {
+			const chunk = uniqueIds.slice(start, start + 100);
+			requests.push(fetchAllQueryPages((from, to) => fetchPage(chunk, from, to)));
+		}
+		rows.push(...(await Promise.all(requests)).flat());
+	}
+	return rows;
+}

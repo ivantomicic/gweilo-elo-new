@@ -1,5 +1,7 @@
 "use client";
 
+import { authenticatedFetch } from "@/lib/auth/authenticated-fetch";
+
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -29,6 +31,7 @@ import { getUserRole } from "@/lib/auth/getUserRole";
 import { isValidVideoUrl } from "@/lib/video";
 import { cn } from "@/lib/utils";
 import { EditMatchDrawer } from "./_components/edit-match-drawer";
+import { getMatchEditParts } from "@/lib/sessions/match-edit";
 import { SessionSummaryTable } from "./_components/session-summary-table";
 import {
 	SessionCompletedMatchResults,
@@ -656,7 +659,7 @@ function SessionPageContent() {
 				throw new Error("Not authenticated");
 			}
 
-			const playersResponse = await fetch(
+			const playersResponse = await authenticatedFetch(
 				`/api/sessions/${sessionId}/players`,
 				{
 					headers: {
@@ -1064,7 +1067,7 @@ function SessionPageContent() {
 
 					if (!session) return;
 
-					const response = await fetch(
+					const response = await authenticatedFetch(
 						`/api/sessions/${sessionId}/deletable`,
 						{
 							headers: {
@@ -1117,6 +1120,17 @@ function SessionPageContent() {
 					)
 				: null,
 		[sessionData],
+	);
+	const matchEditParts = useMemo(
+		() =>
+			selectedMatchForEdit && sessionData
+				? getMatchEditParts(
+						selectedMatchForEdit,
+						Object.values(sessionData.matchesByRound).flat(),
+						twoHalfSinglesConfig,
+					)
+				: [],
+		[selectedMatchForEdit, sessionData, twoHalfSinglesConfig],
 	);
 	const isTwoHalfSinglesSession =
 		sessionData?.session.status === "active" &&
@@ -1579,7 +1593,7 @@ function SessionPageContent() {
 				return;
 			}
 
-			const response = await fetch(
+			const response = await authenticatedFetch(
 				`/api/sessions/${sessionId}/rounds/${currentRound}/submit`,
 				{
 					method: "POST",
@@ -1650,7 +1664,7 @@ function SessionPageContent() {
 				return;
 			}
 
-			const response = await fetch(`/api/sessions/${sessionId}`, {
+			const response = await authenticatedFetch(`/api/sessions/${sessionId}`, {
 				method: "DELETE",
 				headers: {
 					Authorization: `Bearer ${session.access_token}`,
@@ -1695,7 +1709,7 @@ function SessionPageContent() {
 				return;
 			}
 
-			const response = await fetch(
+			const response = await authenticatedFetch(
 				`/api/sessions/${sessionId}/force-close`,
 				{
 					method: "POST",
@@ -1804,12 +1818,7 @@ function SessionPageContent() {
 			// Use provided matchId, or fall back to selectedMatchForEdit
 			const targetMatchId = matchId || selectedMatchForEdit?.id;
 			if (!targetMatchId || !sessionId) {
-				console.error("Missing matchId or sessionId", {
-					matchId,
-					targetMatchId,
-					sessionId,
-				});
-				return;
+				throw new Error("Missing match or session");
 			}
 
 			setIsEditingMatch(true);
@@ -1822,12 +1831,10 @@ function SessionPageContent() {
 					data: { session },
 				} = await supabase.auth.getSession();
 				if (!session) {
-					toast.error("Authentication required");
-					setIsEditingMatch(false);
-					return;
+					throw new Error("Authentication required");
 				}
 
-				const response = await fetch(
+				const response = await authenticatedFetch(
 					`/api/sessions/${sessionId}/matches/${targetMatchId}/edit`,
 					{
 						method: "POST",
@@ -1845,12 +1852,7 @@ function SessionPageContent() {
 
 				if (!response.ok) {
 					const errorData = await response.json();
-					toast.error("Failed to edit match", {
-						description: errorData.error || "Unknown error",
-						id: toastId,
-					});
-					setIsEditingMatch(false);
-					return;
+					throw new Error(errorData.error || "Failed to edit match");
 				}
 
 				const editResult = await response.json().catch(() => null);
@@ -1931,9 +1933,11 @@ function SessionPageContent() {
 				isManualRecalcPollingRef.current = false;
 				console.error("Error editing match:", err);
 				toast.error("Failed to edit match", {
+					id: toastId,
 					description:
 						err instanceof Error ? err.message : "Unknown error",
 				});
+				throw err;
 			} finally {
 				setIsEditingMatch(false);
 			}
@@ -1994,7 +1998,7 @@ function SessionPageContent() {
 
 			// Save video URL if changed
 			if (videoUrlChanged) {
-				const response = await fetch(
+				const response = await authenticatedFetch(
 					`/api/sessions/${sessionId}/matches/${selectedMatchForVideo.id}/video-url`,
 					{
 						method: "POST",
@@ -2209,7 +2213,14 @@ function SessionPageContent() {
 				isRated: match.is_rated,
 				hasVideo: Boolean(match.video_url),
 				onActivate: isAdmin
-					? () => handleOpenVideoDrawer(match)
+					? () => {
+							if (twoHalfSinglesConfig && match.status === "completed") {
+								setSelectedMatchForEdit(match);
+								setIsEditDrawerOpen(true);
+							} else {
+								handleOpenVideoDrawer(match);
+							}
+						}
 					: undefined,
 			};
 		};
@@ -2420,7 +2431,7 @@ function SessionPageContent() {
 											</Box>
 
 											{/* Match Scores (Editable) */}
-											{match.status === "completed" && (
+											{match.status === "completed" && !twoHalfSinglesConfig && (
 												<Box>
 													<label className="text-sm font-semibold text-foreground mb-2 block">
 														{
@@ -2682,6 +2693,7 @@ function SessionPageContent() {
 						open={isEditDrawerOpen}
 						onOpenChange={setIsEditDrawerOpen}
 						match={selectedMatchForEdit}
+						parts={matchEditParts}
 						team1Players={
 							selectedMatchForEdit.match_type === "singles"
 								? ([
@@ -2714,8 +2726,16 @@ function SessionPageContent() {
 										),
 									].filter(Boolean) as Player[])
 						}
+						onEditVideo={(matchID) => {
+							const match = Object.values(sessionData.matchesByRound)
+								.flat()
+								.find((candidate) => candidate.id === matchID);
+							if (!match) return;
+							setIsEditDrawerOpen(false);
+							handleOpenVideoDrawer(match);
+						}}
 						onSave={handleEditMatch}
-						isSaving={isEditingMatch}
+						isSaving={isEditingMatch || recalcStatus === "running"}
 						isEloDeferred={isTwoHalfScoreOnlyEdit(
 							selectedMatchForEdit,
 						)}
@@ -3194,6 +3214,7 @@ function SessionPageContent() {
 						open={isEditDrawerOpen}
 						onOpenChange={setIsEditDrawerOpen}
 						match={selectedMatchForEdit}
+						parts={matchEditParts}
 						team1Players={
 							selectedMatchForEdit.match_type === "singles"
 								? ([getPlayer(selectedMatchForEdit.player_ids[0])].filter(
@@ -3215,7 +3236,7 @@ function SessionPageContent() {
 									].filter(Boolean) as Player[])
 						}
 						onSave={handleEditMatch}
-						isSaving={isEditingMatch}
+						isSaving={isEditingMatch || recalcStatus === "running"}
 						isEloDeferred={isTwoHalfScoreOnlyEdit(selectedMatchForEdit)}
 					/>
 				) : null}

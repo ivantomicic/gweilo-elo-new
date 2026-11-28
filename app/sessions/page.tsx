@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { AuthGuard } from "@/components/auth/auth-guard";
@@ -8,7 +8,8 @@ import { useAuth } from "@/lib/auth/useAuth";
 import { Stack } from "@/components/ui/stack";
 import { InfiniteScroll } from "@/components/ui/infinite-scroll";
 import { PageLoading } from "@/components/ui/loading";
-import { supabase } from "@/lib/supabase/client";
+import { fetchClientResource, CLIENT_DATA_CHANGED_EVENT } from "@/lib/client/resources";
+import { toSessionCard, type SessionListSummary } from "@/lib/sessions/list-summary";
 import {
 	SessionCard,
 	type SessionCardSession,
@@ -29,7 +30,7 @@ type Session = SessionCardSession & {
 };
 
 const PAGE_SIZE = 5;
-const SESSIONS_REFRESH_INTERVAL_MS = 15_000;
+const SESSIONS_REFRESH_INTERVAL_MS = 60_000;
 // Version 4 adds native-parity round progress and performer avatars.
 const SESSIONS_CACHE_VERSION = 4;
 const SESSIONS_CACHE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
@@ -94,7 +95,9 @@ function SessionsPageContent() {
 		error: activeSessionError,
 	} = useActiveSession();
 	const userId = authSession?.user.id;
-	const cachedSessions = readCachedSessions(userId);
+	const accessToken = authSession?.access_token;
+	const cachedSessions = useMemo(() => readCachedSessions(userId), [userId]);
+	const latestRequest = useRef(0);
 	const [sessions, setSessions] = useState<Session[]>(
 		() => cachedSessions?.sessions ?? [],
 	);
@@ -130,6 +133,7 @@ function SessionsPageContent() {
 			append: boolean = false,
 			options?: { showLoading?: boolean },
 		) => {
+			const requestId = ++latestRequest.current;
 			try {
 				if (append) {
 					setLoadingMore(true);
@@ -138,200 +142,17 @@ function SessionsPageContent() {
 				}
 				setError(null);
 
-				if (!authSession) {
+				if (!accessToken || !userId) {
 					setError(t.sessions.error.notAuthenticated);
 					return;
 				}
 
-				// Fetch paginated sessions (all sessions, not filtered by user)
-				const { data: sessionsData, error: sessionsError } =
-					await supabase
-						.from("sessions")
-						.select(
-							"id, player_count, created_at, status, completed_at, best_player_id, best_player_display_name, best_player_delta, worst_player_id, worst_player_display_name, worst_player_delta",
-						)
-						.order("created_at", { ascending: false })
-						.range(offset, offset + PAGE_SIZE - 1);
-
-				if (sessionsError) {
-					console.error("Error fetching sessions:", sessionsError);
-					setError(t.sessions.error.fetchFailed);
-					return;
-				}
-
-				const newSessions = sessionsData || [];
-				const nextHasMore = newSessions.length === PAGE_SIZE;
-
-					// If no sessions, skip match count fetching
-					if (newSessions.length === 0) {
-						if (!append) {
-							setSessions([]);
-							if (userId) {
-								writeStaleCache<SessionsCache>(
-									getSessionsCacheKey(userId),
-									{ sessions: [], hasMore: false },
-									{ version: SESSIONS_CACHE_VERSION },
-								);
-							}
-						}
-						setHasMore(false);
-						return;
-					}
-
-				// Batch fetch match counts for all sessions
-				const sessionIds = newSessions.map((s) => s.id);
-
-				// Resolve latest player names for best/worst badges
-				// Keep stored names only as fallback when profile lookup misses.
-				const bestWorstPlayerIds = Array.from(
-					new Set(
-						newSessions
-							.flatMap((session: any) => [
-								session.best_player_id,
-								session.worst_player_id,
-							])
-							.filter(Boolean),
-					),
-				) as string[];
-
-				const [matchSummaryResult, profilesResult] = await Promise.all([
-					supabase
-						.from("session_matches")
-						.select("session_id, match_type, round_number, status")
-						.in("session_id", sessionIds),
-					bestWorstPlayerIds.length > 0
-						? supabase
-								.from("profiles")
-								.select("id, display_name, avatar_url")
-								.in("id", bestWorstPlayerIds)
-						: Promise.resolve({ data: [], error: null }),
-				]);
-
-				if (matchSummaryResult.error) {
-					console.error(
-						"Error fetching session match summaries:",
-						matchSummaryResult.error,
-					);
-				}
-
-				// Mirror the native summary: all scheduled matches count, the current
-				// round is the first pending round, and total rounds is the highest one.
-				const countsMap = new Map<
-					string,
-					{
-						singles: number;
-						doubles: number;
-						totalRounds: number;
-						currentRound: number | null;
-					}
-				>();
-
-				sessionIds.forEach((sessionId) => {
-					countsMap.set(sessionId, {
-						singles: 0,
-						doubles: 0,
-						totalRounds: 0,
-						currentRound: null,
-					});
-				});
-
-				(matchSummaryResult.data || []).forEach((match) => {
-					const counts = countsMap.get(match.session_id) || {
-						singles: 0,
-						doubles: 0,
-						totalRounds: 0,
-						currentRound: null,
-					};
-					if (match.match_type === "singles") {
-						counts.singles += 1;
-					} else if (match.match_type === "doubles") {
-						counts.doubles += 1;
-					}
-					counts.totalRounds = Math.max(
-						counts.totalRounds,
-						match.round_number ?? 0,
-					);
-					if (
-						match.status !== "completed" &&
-						(counts.currentRound === null ||
-							match.round_number < counts.currentRound)
-					) {
-						counts.currentRound = match.round_number;
-					}
-					countsMap.set(match.session_id, counts);
-				});
-
-				const profileMap = new Map<
-					string,
-					{ name: string; avatar: string | null }
-				>();
-				if (profilesResult.error) {
-					console.error(
-						"Error fetching best/worst player names:",
-						profilesResult.error,
-					);
-				} else {
-					(profilesResult.data || []).forEach((profile: any) => {
-						profileMap.set(
-							profile.id,
-							{
-								name: profile.display_name || "User",
-								avatar: profile.avatar_url || null,
-							},
-						);
-					});
-				}
-
-				// Merge match counts and best/worst player data into sessions
-				const sessionsWithCounts = newSessions.map((session: any) => {
-					const counts = countsMap.get(session.id) || {
-						singles: 0,
-						doubles: 0,
-						totalRounds: 0,
-						currentRound: null,
-					};
-					const bestProfile = session.best_player_id
-						? profileMap.get(session.best_player_id)
-						: null;
-					const worstProfile = session.worst_player_id
-						? profileMap.get(session.worst_player_id)
-						: null;
-
-					return {
-						...session,
-						singles_match_count: counts.singles,
-						doubles_match_count: counts.doubles,
-						current_round:
-							session.status === "active"
-								? (counts.currentRound ?? (counts.totalRounds || 1))
-								: null,
-						total_rounds: counts.totalRounds,
-						best_player:
-							session.best_player_display_name || session.best_player_id
-								? {
-									id: session.best_player_id || null,
-									name:
-										bestProfile?.name ||
-										session.best_player_display_name ||
-										null,
-									avatar: bestProfile?.avatar || null,
-									delta: session.best_player_delta ?? null,
-								}
-								: null,
-						worst_player:
-							session.worst_player_display_name || session.worst_player_id
-								? {
-									id: session.worst_player_id || null,
-									name:
-										worstProfile?.name ||
-										session.worst_player_display_name ||
-										null,
-									avatar: worstProfile?.avatar || null,
-									delta: session.worst_player_delta ?? null,
-								}
-								: null,
-					};
-				});
+				const body = await fetchClientResource<{ sessions: SessionListSummary[] }>(
+					userId!, `/api/sessions?limit=${PAGE_SIZE}&offset=${offset}`,
+				);
+				if (requestId !== latestRequest.current) return;
+				const sessionsWithCounts = body.sessions.map(toSessionCard);
+				const nextHasMore = sessionsWithCounts.length === PAGE_SIZE;
 
 				// Show sessions immediately (best/worst data from database if available)
 				if (append) {
@@ -360,16 +181,19 @@ function SessionsPageContent() {
 				// Check if there are more items to load
 				setHasMore(nextHasMore);
 			} catch (err) {
+				if (requestId !== latestRequest.current) return;
 				console.error("Error fetching sessions:", err);
 				if (options?.showLoading !== false) {
 					setError(t.sessions.error.fetchFailed);
 				}
 			} finally {
-				setLoading(false);
-				setLoadingMore(false);
+				if (requestId === latestRequest.current) {
+					setLoading(false);
+					setLoadingMore(false);
+				}
 			}
 		},
-		[authSession, userId]
+		[accessToken, userId]
 	);
 
 	// Initial load and refetch when user changes
@@ -388,6 +212,7 @@ function SessionsPageContent() {
 			setError(null);
 			fetchSessions(0, false, { showLoading: !cached });
 		}
+		return () => { latestRequest.current += 1; };
 	}, [userId, fetchSessions]);
 
 	// A database restore or a change from another client can invalidate the
@@ -403,6 +228,7 @@ function SessionsPageContent() {
 		};
 
 		window.addEventListener("focus", refreshIfVisible);
+		window.addEventListener(CLIENT_DATA_CHANGED_EVENT, refreshIfVisible);
 		document.addEventListener("visibilitychange", refreshIfVisible);
 		const intervalID = window.setInterval(
 			refreshIfVisible,
@@ -412,6 +238,7 @@ function SessionsPageContent() {
 		return () => {
 			window.clearInterval(intervalID);
 			window.removeEventListener("focus", refreshIfVisible);
+			window.removeEventListener(CLIENT_DATA_CHANGED_EVENT, refreshIfVisible);
 			document.removeEventListener("visibilitychange", refreshIfVisible);
 		};
 	}, [fetchSessions, userId]);

@@ -3,9 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import { getLatestTwoCompletedSessions } from "@/lib/elo/rank-movements";
 import {
 	createAdminClient,
-	listAllAuthUsers,
 } from "@/lib/supabase/admin";
-import { isRankedPlayerAccount } from "@/lib/auth/roles";
+import { getRankedPlayerIds } from "@/lib/statistics/ranked-accounts";
 import { getProviderAvatarFromMetadata } from "@/lib/profile-avatar";
 import { getActiveSinglesPlayerIds } from "@/lib/statistics/active-singles";
 import {
@@ -93,13 +92,10 @@ export async function GET(request: NextRequest) {
 		}
 
 		const adminClient = createAdminClient();
-		const [activePlayerIds, authUsers] = await Promise.all([
+		const [activePlayerIds, rankedPlayerIds] = await Promise.all([
 			getActiveSinglesPlayerIds(adminClient),
-			listAllAuthUsers(adminClient),
+			getRankedPlayerIds(),
 		]);
-		const rankedPlayerIds = new Set(
-			authUsers.filter(isRankedPlayerAccount).map((rankedUser) => rankedUser.id),
-		);
 
 		if (activePlayerIds.size === 0) {
 			return NextResponse.json({ data: [] });
@@ -195,14 +191,10 @@ export async function GET(request: NextRequest) {
 		const missingAvatarIds = playerIds.filter(
 			(playerId) => !profilesMap.get(playerId)?.avatar_url,
 		);
-		const authUsersById = new Map<
-			string,
-			{ user_metadata?: Record<string, unknown> | null }
-		>(
-			authUsers
-				.filter((authUser) => missingAvatarIds.includes(authUser.id))
-				.map((authUser) => [authUser.id, authUser]),
-		);
+		const authUsersById = new Map(await Promise.all(missingAvatarIds.map(async id => {
+            const { data } = await adminClient.auth.admin.getUserById(id);
+            return [id, data.user] as const;
+        })));
 
 		// Build response with top 3 players
 		const top3Stats = topSinglesRatings.map((rating) => {

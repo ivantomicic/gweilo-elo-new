@@ -5,8 +5,19 @@ import {
 	detectTwoHalfSinglesSession,
 	getEffectiveTwoHalfSinglesScore,
 	type TwoHalfSinglesMatch,
+	type TwoHalfSinglesConfig,
 } from "@/lib/sessions/two-half-singles";
+import { fetchAllQueryPages, fetchQueryByIds } from "@/lib/supabase/pagination";
 import { buildEloHistoryMatchPerspective } from "@/lib/elo/history";
+
+type HistorySession = { id: string; created_at: string; player_count: number };
+type HistoryMatch = TwoHalfSinglesMatch & { session_id: string; sessions: HistorySession | null };
+type HistoryRecord = {
+	match_id: string; player1_id: string | null; player2_id: string | null;
+	player1_elo_after: number | string | null; player2_elo_after: number | string | null;
+	player1_elo_delta: number | string | null; player2_elo_delta: number | string | null;
+	created_at: string; session_matches: HistoryMatch;
+};
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -68,116 +79,43 @@ export async function GET(request: NextRequest) {
 		// Use requested playerId if provided, otherwise use authenticated user's ID
 		const userId = requestedPlayerId || user.id.toLowerCase();
 
-		// Fetch all match Elo history entries where the user is player1_id or player2_id
-		const { data: eloHistory, error: historyError } = await supabase
-			.from("match_elo_history")
-			.select("match_id, player1_id, player2_id, player1_elo_after, player2_elo_after, player1_elo_delta, player2_elo_delta, created_at")
-			.or(`player1_id.eq.${userId},player2_id.eq.${userId}`)
-			.order("created_at", { ascending: true });
-
-		if (historyError) {
-			console.error("Error fetching Elo history:", historyError);
-			return NextResponse.json(
-				{ error: "Failed to fetch Elo history" },
-				{ status: 500 }
-			);
-		}
-
-		// Fetch all matches to get match ordering and session IDs
-		const matchIds = (eloHistory || []).map((h) => h.match_id);
-		const { data: matches, error: matchesError } = matchIds.length > 0
-			? await supabase
-					.from("session_matches")
-					.select(
-						"id, session_id, round_number, match_order, match_type, player_ids, team1_score, team2_score",
-					)
-					.in("id", matchIds)
-			: { data: null, error: null };
-
-		if (matchesError) {
-			console.error("Error fetching matches:", matchesError);
-		}
-
-		// Create a map of match_id -> match for ordering
-		const matchMap = new Map((matches || []).map((m) => [m.id, m]));
-
-		// Fetch all player information for player names
-		// Get player IDs directly from match_elo_history (player1_id and player2_id)
-		const allPlayerIds = new Set<string>();
-		(eloHistory || []).forEach((entry) => {
-			if (entry.player1_id) allPlayerIds.add(entry.player1_id);
-			if (entry.player2_id) allPlayerIds.add(entry.player2_id);
-		});
-
-		const usersMap = new Map<string, string>();
-		if (allPlayerIds.size > 0) {
-			const { data: profiles, error: profilesError } = await supabase
-				.from("profiles")
-				.select("id, display_name")
-				.in("id", Array.from(allPlayerIds));
-
-			if (profilesError) {
-				console.error("Error fetching profiles:", profilesError);
-			} else if (profiles) {
-				profiles.forEach((profile) => {
-					usersMap.set(profile.id, profile.display_name || "User");
-				});
-			}
-		}
-
-		// Fetch sessions to get session dates
-		const sessionIds = [...new Set((matches || []).map((m) => m.session_id))];
-		const { data: sessions, error: sessionsError } = sessionIds.length > 0
-			? await supabase
-					.from("sessions")
-					.select("id, created_at, player_count")
-					.in("id", sessionIds)
-			: { data: null, error: null };
-
-		if (sessionsError) {
-			console.error("Error fetching sessions:", sessionsError);
-		}
-
-		// Create a map of session_id -> session date
-		const sessionDateMap = new Map(
-			(sessions || []).map((s) => [s.id, s.created_at])
-		);
-		const { data: allSessionMatches, error: allSessionMatchesError } =
-			sessionIds.length > 0
-				? await supabase
-						.from("session_matches")
-						.select(
-							"id, session_id, round_number, match_order, match_type, player_ids, team1_score, team2_score",
-						)
-						.in("session_id", sessionIds)
-				: { data: [], error: null };
-
-		if (allSessionMatchesError) {
-			console.error(
-				"Error fetching paired session matches:",
-				allSessionMatchesError,
-			);
-		}
-
-		const matchesBySession = new Map<
-			string,
-			Array<TwoHalfSinglesMatch & { session_id: string }>
-		>();
-		for (const match of allSessionMatches || []) {
+		// Embed ordering and session metadata in the first read. The independent
+		// current rating request runs alongside it; no unbounded IN URL is built.
+		const [eloHistory, ratingResult] = await Promise.all([
+			fetchAllQueryPages<HistoryRecord>((from, to) => supabase.from("match_elo_history")
+				.select("match_id, player1_id, player2_id, player1_elo_after, player2_elo_after, player1_elo_delta, player2_elo_delta, created_at, session_matches!inner(id, session_id, round_number, match_order, match_type, player_ids, team1_score, team2_score, sessions(id, created_at, player_count))")
+				.or(`player1_id.eq.${userId},player2_id.eq.${userId}`)
+				.eq("session_matches.match_type", "singles")
+				.order("created_at").order("match_id").range(from, to).returns<HistoryRecord[]>()),
+			supabase.from("player_ratings").select("elo").eq("player_id", userId).maybeSingle(),
+		]);
+		if (ratingResult.error) throw ratingResult.error;
+		const currentRating = ratingResult.data;
+		const matches = eloHistory.map(entry => entry.session_matches);
+		const matchMap = new Map(matches.map(match => [match.id, match]));
+		const sessions = [...new Map(matches.flatMap(match => match.sessions ? [[match.session_id, match.sessions] as const] : [])).values()];
+		const sessionIds = sessions.map(session => session.id);
+		const playerIds = [...new Set(eloHistory.flatMap(entry => [entry.player1_id, entry.player2_id])
+			.filter((id): id is string => Boolean(id)))];
+		const [profiles, allSessionMatches] = await Promise.all([
+			fetchQueryByIds<{ id: string; display_name: string | null }>(playerIds, (ids, from, to) =>
+				supabase.from("profiles").select("id, display_name").in("id", ids).order("id").range(from, to)),
+			fetchQueryByIds<TwoHalfSinglesMatch & { session_id: string }>(sessionIds, (ids, from, to) =>
+				supabase.from("session_matches")
+					.select("id, session_id, round_number, match_order, match_type, player_ids, team1_score, team2_score")
+					.in("session_id", ids).order("id").range(from, to)),
+		]);
+		const usersMap = new Map(profiles.map(profile => [profile.id, profile.display_name || "User"]));
+		const sessionDateMap = new Map(sessions.map(session => [session.id, session.created_at]));
+		const matchesBySession = new Map<string, Array<TwoHalfSinglesMatch & { session_id: string }>>();
+		for (const match of allSessionMatches) {
 			const sessionMatches = matchesBySession.get(match.session_id) ?? [];
 			sessionMatches.push(match);
 			matchesBySession.set(match.session_id, sessionMatches);
 		}
-		const playerCountBySession = new Map(
-			(sessions || []).map((session) => [session.id, session.player_count]),
-		);
-
-		// Get current Elo rating for the player
-		const { data: currentRating } = await supabase
-			.from("player_ratings")
-			.select("elo")
-			.eq("player_id", userId)
-			.single();
+		const configBySession = new Map<string, TwoHalfSinglesConfig | null>(sessions.map(session => [
+			session.id, detectTwoHalfSinglesSession(session.player_count, matchesBySession.get(session.id) ?? []),
+		]));
 
 		// Build data points for the chart - only include singles matches
 		const dataPoints: Array<{
@@ -248,12 +186,7 @@ export async function GET(request: NextRequest) {
 					const sessionMatches = match?.session_id
 						? matchesBySession.get(match.session_id) || []
 						: [];
-					const aggregateConfig = match?.session_id
-						? detectTwoHalfSinglesSession(
-								playerCountBySession.get(match.session_id) ?? 0,
-								sessionMatches,
-							)
-						: null;
+					const aggregateConfig = match?.session_id ? configBySession.get(match.session_id) ?? null : null;
 					const effectiveScore = match
 						? getEffectiveTwoHalfSinglesScore<TwoHalfSinglesMatch>(
 								match as TwoHalfSinglesMatch,
