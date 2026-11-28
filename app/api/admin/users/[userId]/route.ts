@@ -59,8 +59,7 @@ function isMissingProfileAvatarColumnError(
  * - Avatar URL must be provided (upload should happen separately if needed)
  */
 export async function PATCH(request: NextRequest, props: { params: Promise<{ userId: string }> }) {
-    const params = await props.params;
-    try {
+	try {
 		// Verify admin access
 		const authHeader = request.headers.get("authorization");
 		const adminUserId = await verifyAdmin(authHeader);
@@ -72,7 +71,11 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ use
 			);
 		}
 
-		const { userId } = params;
+		// Foundation serializes UUIDs in uppercase. Supabase Auth requires lowercase.
+		const userId = (await props.params).userId.toLowerCase();
+		if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(userId)) {
+			return NextResponse.json({ error: "Invalid player ID" }, { status: 400 });
+		}
 		const body = await request.json();
 		const { name, email, avatar, role, sessionsPerWeek, accessDisabled } = body;
 
