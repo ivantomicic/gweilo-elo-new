@@ -20,6 +20,8 @@
 # production
 /build
 /ios/build/
+/ios/Gweilo/build/
+xcuserdata/
 
 # misc
 .DS_Store
@@ -34,6 +36,7 @@ yarn-error.log*
 .env*.local
 .env
 /ios/Config/Secrets.xcconfig
+/ios/Gweilo/Config/Secrets.xcconfig
 
 # vercel
 .vercel

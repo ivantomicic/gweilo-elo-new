@@ -9,6 +9,7 @@ scheduled retry if the first attempt fails.
 ## Deployment order
 
 1. Apply `supabase/migrations/20260916095239_atomic_round_schedule_and_effects.sql`
+   and `supabase/migrations/20260921201311_restrict_round_submission_rpc_access.sql`
    to the production Supabase project before deploying the updated server.
 2. Set `CRON_SECRET` on the Vercel project to a random value of at least 16
    characters. Do not expose it to either client. Vercel supplies it in the
@@ -23,6 +24,16 @@ for a one-minute retry interval. If the effects route returns 401, verify
 `effects_error`, `effects_attempt_count`, and `effects_next_attempt_at` fields.
 
 ## Smoke test
+
+Before deploying, verify that `elo_round_submissions.effects_status`,
+`commit_atomic_elo_round_with_effects`, and `claim_next_round_effects` exist in
+the target database. The two functions must be executable by `service_role`
+only, not `anon` or `authenticated`.
+
+If session creation works but saving every round fails in both clients, check
+these database dependencies first. A missing `effects_status` column fails
+the initial submission-state lookup before a submission ledger row is created.
+Apply the missing migration rather than bypassing the atomic save transaction.
 
 Submit a nonfinal round in both clients and confirm that the next round appears
 immediately. In a six-player mixed session, submit Round 5 and confirm both

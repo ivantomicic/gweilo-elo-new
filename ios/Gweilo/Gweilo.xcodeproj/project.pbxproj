@@ -1,0 +1,1279 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		010BC9C03A43E8382919EBF5 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AC23DCD01FC8DE2DC3BCCC6E /* PrivacyInfo.xcprivacy */; };
+		016B6681FC1E0C12A7A9FFEF /* SessionsHeader.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 7733DAE6890D55135B786D21 /* SessionsHeader.mp4 */; };
+		051CC29162BEDE7D6F2D922B /* ScoreEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 268C50CE55F886538AEFBFF7 /* ScoreEntryView.swift */; };
+		0762DD584644EB8E00146A37 /* PlayerProfilePresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AE4ABC062F3F1DF82774620 /* PlayerProfilePresentation.swift */; };
+		079F8EC6012C7623921A7027 /* GweiloWatchWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3660248C61BCE3594EF8E3B1 /* GweiloWatchWidgets.swift */; };
+		0BD4DE81D984B7136F367E1C /* AdminUsersClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BC5292FAE9E54AAA6FB65D5 /* AdminUsersClient.swift */; };
+		0BE4CF6EB6F639D991DC3497 /* WidgetPreviewSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70CADE5ECC654C7EFD939BBF /* WidgetPreviewSeeder.swift */; };
+		0D2E4FF40B07599B97614F51 /* GweiloWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C345EBA5108A70DE9DB2C6F3 /* GweiloWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1013B6008BA22DEDA6BA0F27 /* IPhoneWatchSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE27238D76F8AAA113EF6FB4 /* IPhoneWatchSyncService.swift */; };
+		11E567D10B547BE4C497154B /* PlayerProfilePresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76B7DB1BD0DCA38B6979AB44 /* PlayerProfilePresentationTests.swift */; };
+		1310F1A69B0CCB56E33CF243 /* GweiloTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5228EA448D3385CA3C87F404 /* GweiloTheme.swift */; };
+		190B6190904AA465A65A5C70 /* AdminActivityClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 996D3A96CD475A1533426CD5 /* AdminActivityClient.swift */; };
+		1F5787DB824D78DB941B3EFF /* RankingsEntrancePresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4610EE4B9881A99E245180AA /* RankingsEntrancePresentation.swift */; };
+		20B6307C8878A58E13163217 /* GweiloLoginHero.mov in Resources */ = {isa = PBXBuildFile; fileRef = AD4D4EEBA434732E0387A39C /* GweiloLoginHero.mov */; };
+		237A431D6D9C09391F5F8800 /* RivalryMissionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9264C797925BBEA7CC946CB /* RivalryMissionsView.swift */; };
+		2C8C06322913C6F128A36ED4 /* GweiloWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45EB3F3AC65922CCFD82DBBF /* GweiloWidgetSnapshot.swift */; };
+		3A823F10C8E7EB19317764C9 /* AppModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48E67F5AF76CD8E21D79EC84 /* AppModels.swift */; };
+		498720AA9A0FBD12D822455E /* MissionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA88FB3833EA229A5DB870A0 /* MissionModels.swift */; };
+		4A3D464DB299E2012D431E29 /* EloCalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2DAD2974BCA37E8B88A6357 /* EloCalculatorView.swift */; };
+		4E598EE53A38CF08D0946103 /* GweiloLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FDF0D8DD6FAD2DCC21E24FD7 /* GweiloLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4F0E586694B69BDD296AFEF8 /* GweiloSessionLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B2CF2BA10F3D885961BF0E1 /* GweiloSessionLiveActivity.swift */; };
+		50D1E3C005C0FB05A4D9C9E9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D2961E522C858CF2D0BA5B16 /* PrivacyInfo.xcprivacy */; };
+		51E754AB737FAF3F44E3CFAE /* GweiloSessionActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30166A2305A5917B00BFCC74 /* GweiloSessionActivityAttributes.swift */; };
+		54DAC83850172B46C8769464 /* GweiloWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EE800B1D256FCEBB04F9CA /* GweiloWatchApp.swift */; };
+		561BC41A6A131B9DEB412923 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9DDEB2D932BAE0F03FB24EA0 /* PrivacyInfo.xcprivacy */; };
+		56AEF6C0D11737EB42716B50 /* GweiloIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 8FABDA5AA002D968B8801C21 /* GweiloIcon.icon */; };
+		5791770ED5F8AC7A350FC517 /* RankingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B184252000811E5ACACA38B /* RankingsView.swift */; };
+		57ABE6B890359977A1FB85A8 /* SessionPlayerCountPlaceholder.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 9A8688A7F268AA1E1587BAE3 /* SessionPlayerCountPlaceholder.mp4 */; };
+		5999C1D880A0425F482E0121 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FDFE13A0BFF7369FF6622CD /* RootView.swift */; };
+		5A1269E3118107C569B12A1E /* PlayerIdentityAvatar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F872CCF78C524B60C91A2BF /* PlayerIdentityAvatar.swift */; };
+		5E538D8615FAC95CD084862D /* GweiloLoader.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 50BE1BBE42923C1E7EBBCE70 /* GweiloLoader.mp4 */; };
+		6088070E02E7E8AA9D32752E /* DemoModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DF6A7D394A2D0829E50769F /* DemoModels.swift */; };
+		60B73CBFE72D64CD934D7972 /* AppModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48E67F5AF76CD8E21D79EC84 /* AppModels.swift */; };
+		66831546190DA3D57251B8CC /* WatchWidgetSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F91443DFAF16B9537A6ABF /* WatchWidgetSyncService.swift */; };
+		67804F149A883E42F2AD0FD1 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564CF19864AC0C89C4958D12 /* SignInView.swift */; };
+		75F4B9DCCB477ED912743CD7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 552678F6015297DF1CF5D7B2 /* Assets.xcassets */; };
+		77B3E9FCA07524ACACB2A20F /* WatchAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A3CDC50DF234F61B288D59 /* WatchAppDelegate.swift */; };
+		81AEEF5CD87CC4533B850FC1 /* GweiloIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 8FABDA5AA002D968B8801C21 /* GweiloIcon.icon */; };
+		82EEEE3BD47986ACEB44E0E8 /* SupabaseAuthClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81B7F2D7209C7770516B928A /* SupabaseAuthClient.swift */; };
+		84E043768398EB96FB5215DC /* AdminUsersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 965A75052D4DB56E892E0BB4 /* AdminUsersView.swift */; };
+		850A62CE104DAF4B3AE8D9FC /* RankingsEntrancePresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72A00EC671D3C5F2AED22C97 /* RankingsEntrancePresentationTests.swift */; };
+		85A7BB663B88CAC1CD8B99C5 /* RankingsHeader.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 836C62CA1BA593C6086E12FA /* RankingsHeader.mp4 */; };
+		869745E40ECDADB1999E8003 /* AccountSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E25BE9A405388FEFFF7C68E /* AccountSettingsView.swift */; };
+		86BD73C990C5813C363CF084 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A3118FC902F9D393E9F67543 /* Assets.xcassets */; };
+		88C3C819902499ADBD167ED1 /* SessionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 926BC005373CE199C1266A45 /* SessionDetailView.swift */; };
+		8D1408A8F9B01648DBE61A69 /* GweiloLiveActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6850C145D682436FCA5A7782 /* GweiloLiveActivityBundle.swift */; };
+		9085C07A076D4150BB18A1AC /* GweiloLoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFE83D243D79C6ABF5A41BCA /* GweiloLoadingView.swift */; };
+		9117A1CEE63B8E6C4ABD7EEC /* AuthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4226CAE4B4BE4E0ACB3DA55 /* AuthStore.swift */; };
+		91288BAE4D4C088202350361 /* AppDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9391F1239E602BBF63632B /* AppDataStore.swift */; };
+		91782CFD6CC5EB1C2BDFB505 /* GweiloWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45EB3F3AC65922CCFD82DBBF /* GweiloWidgetSnapshot.swift */; };
+		92F1BDB8E8BFF855BA726198 /* NotificationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0A27FBB6BA961B030145968 /* NotificationModels.swift */; };
+		9328BDA4174C6F3D6223902B /* GweiloWatchSessionCreation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E9D1BF1A9883E36186DA50C /* GweiloWatchSessionCreation.swift */; };
+		95E7DDC059E46F2C64B1B704 /* SupabaseDataClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9920CC2135CF7EC29679886 /* SupabaseDataClient.swift */; };
+		9624CD4EBA84BB0E6FA7D645 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AB15A971ED080CBD4DA6F18C /* PrivacyInfo.xcprivacy */; };
+		976DA4F801A0E1D0EFD046D5 /* MatchResultWin.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 8DF1AF99A3610776D36C59AB /* MatchResultWin.mp4 */; };
+		A1F2630A5DD293AA0253F049 /* WatchSessionCreationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BE50ABE3A23D1733CD0BA55 /* WatchSessionCreationView.swift */; };
+		A294C92BBDF34A6406639988 /* SessionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFA5B4C4F21832F2E27C1477 /* SessionsView.swift */; };
+		A478063440D3A3C3D68695A5 /* GweiloEntrancePresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B22ED3D516D437AC9956D7A /* GweiloEntrancePresentation.swift */; };
+		A8DA63BBBCE8ABCE111F375D /* AdminMissionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 198D4C144233E4D3DD73A8B5 /* AdminMissionsView.swift */; };
+		AC61EDD0E15147C05806A672 /* SessionLiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DCE7C2CE455DD7B85A4F8BE /* SessionLiveActivityManager.swift */; };
+		B44A336A4AA50296096DE7FE /* PodiumGoldFrame.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 5EE415AFE142DC3130B1B25D /* PodiumGoldFrame.mp4 */; };
+		B4A481FD81E27E8A7AA4256D /* PushNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04AE9254F7E14FC7FA678C1E /* PushNotificationManager.swift */; };
+		B8262BA3741DA2CD4C8CCC14 /* AppConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EAA8F10E3536D94CFB770CE /* AppConfiguration.swift */; };
+		B9F54303CCCA90A8ACF98E71 /* RivalryMissionsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22089200E3B4244D68379C9B /* RivalryMissionsClient.swift */; };
+		BCAF85EEA6F7E6362468CD4C /* OneShotBundleVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00C47289CB71A6BA84ADB26F /* OneShotBundleVideo.swift */; };
+		C04A0434CFBFF3FE50EDB5BF /* NotificationSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F08B516E8FE92225D86385D /* NotificationSettingsSection.swift */; };
+		C3D4B4640B8D278679A5C903 /* GweiloWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45EB3F3AC65922CCFD82DBBF /* GweiloWidgetSnapshot.swift */; };
+		C4CA2FD844FE65E9B396338B /* NotificationModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E557AB3E54730DE5E6FA18DC /* NotificationModelsTests.swift */; };
+		C6F6E35DBE2D1A37A7A74666 /* MatchResultDraw.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 60682063A4EBAEA403DA19DE /* MatchResultDraw.mp4 */; };
+		C80DC68FA0AF7D263AA9034B /* WatchWorkoutManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3855D904A81D155F40B6E0A /* WatchWorkoutManager.swift */; };
+		C990DF7E8DB14509AE7694D3 /* IPhoneWorkoutLaunchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF4F3C55299600DF7F937366 /* IPhoneWorkoutLaunchService.swift */; };
+		CBCE0B707CC38DF94168051A /* MatchResultLoss.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 9A08C2057F03A679FEA20ABC /* MatchResultLoss.mp4 */; };
+		D1B00A77F447867D5D04729F /* GweiloWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45EB3F3AC65922CCFD82DBBF /* GweiloWidgetSnapshot.swift */; };
+		D4AFFC6E28684F7D31B7E522 /* LoopingBundleVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A89AD0EDDF6A5DBE39C9D28 /* LoopingBundleVideo.swift */; };
+		D59F534CB27B7B52A1A7625B /* GweiloApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B97913905094E27DCF42A43 /* GweiloApp.swift */; };
+		DA061F6432ABAF7C6EC89F99 /* GweiloClubWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8BD3154FC539F2FFB82EAEE /* GweiloClubWidget.swift */; };
+		DCB7AAB4648390CD4AEE591D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 05BC9ACF6E2F95451C624946 /* Assets.xcassets */; };
+		DEB86BE57E3A10BD99495ECF /* WatchSessionCreationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59ABEA79FAC8AE8E17FFF025 /* WatchSessionCreationTests.swift */; };
+		DFD827A1931C1DC300406B6F /* SessionDetailModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C69EAB954AC11053D8E07C /* SessionDetailModelTests.swift */; };
+		E2C863D657185B22C0D6098A /* AdminActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE5ACD696CAB1A99AD1E621 /* AdminActivityView.swift */; };
+		E8247F346278F9CF701BB2B6 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F24DACFB92DCB222E4F6075F /* HomeView.swift */; };
+		E8C438DC5A1E3113B5D9F236 /* GweiloWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 183A1AAAAC86CB53FF5583C0 /* GweiloWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		EF67633C10A3191A24652CD8 /* GweiloSessionActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30166A2305A5917B00BFCC74 /* GweiloSessionActivityAttributes.swift */; };
+		F298DF9F73E2786A63D0B6F9 /* GweiloWatchSessionCreation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E9D1BF1A9883E36186DA50C /* GweiloWatchSessionCreation.swift */; };
+		F57E09C0A7AA81090D62CB9A /* DemoScoreboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27E4646D603B39A4A78C8FD0 /* DemoScoreboardTests.swift */; };
+		F5B5A655B088DCFEE9497724 /* InstallationProofView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 663BD600DCBC17E1CE8324DD /* InstallationProofView.swift */; };
+		FD30CA2E9357FA39FB1E5071 /* AccountSettingsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BAF9FD8B12EE5F0E44C8308 /* AccountSettingsClient.swift */; };
+		FD5424828BDCE30603A82246 /* ComingSoonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACEDE9089430DC537C52FE02 /* ComingSoonView.swift */; };
+		FDD5CB33EA3792E1AB6CB315 /* MatchOutcomeBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D70068E15F92AF56CD3CA6C2 /* MatchOutcomeBadge.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		561CF314D3E194536DA1BD61 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 740525867FEB88315EE1A3A1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9550F85D0C28B41CDD683F48;
+			remoteInfo = GweiloLiveActivity;
+		};
+		D30575061BA579744F23E8EA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 740525867FEB88315EE1A3A1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A44D9B744D8403DFA74311CD;
+			remoteInfo = GweiloWatch;
+		};
+		ECEE6A980333AF439B67E4C4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 740525867FEB88315EE1A3A1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1AF0EFCB0D820CB6F4588FFA;
+			remoteInfo = GweiloWatchWidgets;
+		};
+		F08F4A6343A5D35909BB7FB3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 740525867FEB88315EE1A3A1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1C09AB1BFC29BDD6DE201954;
+			remoteInfo = Gweilo;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9A13EC83472617DD5C19B319 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4E598EE53A38CF08D0946103 /* GweiloLiveActivity.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BF540C22341B2205F0AF6F2B /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				E8C438DC5A1E3113B5D9F236 /* GweiloWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F4C54A6716BA8DBE5B279EFE /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				0D2E4FF40B07599B97614F51 /* GweiloWatchWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		00C47289CB71A6BA84ADB26F /* OneShotBundleVideo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneShotBundleVideo.swift; sourceTree = "<group>"; };
+		04AE9254F7E14FC7FA678C1E /* PushNotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationManager.swift; sourceTree = "<group>"; };
+		05BC9ACF6E2F95451C624946 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		0A89AD0EDDF6A5DBE39C9D28 /* LoopingBundleVideo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopingBundleVideo.swift; sourceTree = "<group>"; };
+		0DCE7C2CE455DD7B85A4F8BE /* SessionLiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionLiveActivityManager.swift; sourceTree = "<group>"; };
+		11454FC6A9CA7A8DCD47CE4D /* GweiloTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GweiloTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		17C69EAB954AC11053D8E07C /* SessionDetailModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionDetailModelTests.swift; sourceTree = "<group>"; };
+		183A1AAAAC86CB53FF5583C0 /* GweiloWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GweiloWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		198D4C144233E4D3DD73A8B5 /* AdminMissionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminMissionsView.swift; sourceTree = "<group>"; };
+		1B2CF2BA10F3D885961BF0E1 /* GweiloSessionLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GweiloSessionLiveActivity.swift; sourceTree = "<group>"; };
+		1E25BE9A405388FEFFF7C68E /* AccountSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSettingsView.swift; sourceTree = "<group>"; };
+		1F08B516E8FE92225D86385D /* NotificationSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsSection.swift; sourceTree = "<group>"; };
+		22089200E3B4244D68379C9B /* RivalryMissionsClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RivalryMissionsClient.swift; sourceTree = "<group>"; };
+		268C50CE55F886538AEFBFF7 /* ScoreEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreEntryView.swift; sourceTree = "<group>"; };
+		27E4646D603B39A4A78C8FD0 /* DemoScoreboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoScoreboardTests.swift; sourceTree = "<group>"; };
+		30166A2305A5917B00BFCC74 /* GweiloSessionActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GweiloSessionActivityAttributes.swift; sourceTree = "<group>"; };
+		3660248C61BCE3594EF8E3B1 /* GweiloWatchWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GweiloWatchWidgets.swift; sourceTree = "<group>"; };
+		369CDFE1AEDB49B9F5834097 /* GweiloLiveActivity.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GweiloLiveActivity.entitlements; sourceTree = "<group>"; };
+		3FDFE13A0BFF7369FF6622CD /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		44A3CDC50DF234F61B288D59 /* WatchAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchAppDelegate.swift; sourceTree = "<group>"; };
+		45EB3F3AC65922CCFD82DBBF /* GweiloWidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GweiloWidgetSnapshot.swift; sourceTree = "<group>"; };
+		4610EE4B9881A99E245180AA /* RankingsEntrancePresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RankingsEntrancePresentation.swift; sourceTree = "<group>"; };
+		48E67F5AF76CD8E21D79EC84 /* AppModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModels.swift; sourceTree = "<group>"; };
+		4BAF9FD8B12EE5F0E44C8308 /* AccountSettingsClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSettingsClient.swift; sourceTree = "<group>"; };
+		4F872CCF78C524B60C91A2BF /* PlayerIdentityAvatar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerIdentityAvatar.swift; sourceTree = "<group>"; };
+		50BE1BBE42923C1E7EBBCE70 /* GweiloLoader.mp4 */ = {isa = PBXFileReference; path = GweiloLoader.mp4; sourceTree = "<group>"; };
+		5228EA448D3385CA3C87F404 /* GweiloTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GweiloTheme.swift; sourceTree = "<group>"; };
+		552678F6015297DF1CF5D7B2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		564CF19864AC0C89C4958D12 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
+		59ABEA79FAC8AE8E17FFF025 /* WatchSessionCreationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSessionCreationTests.swift; sourceTree = "<group>"; };
+		5E9D1BF1A9883E36186DA50C /* GweiloWatchSessionCreation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GweiloWatchSessionCreation.swift; sourceTree = "<group>"; };
+		5EE415AFE142DC3130B1B25D /* PodiumGoldFrame.mp4 */ = {isa = PBXFileReference; path = PodiumGoldFrame.mp4; sourceTree = "<group>"; };
+		60682063A4EBAEA403DA19DE /* MatchResultDraw.mp4 */ = {isa = PBXFileReference; path = MatchResultDraw.mp4; sourceTree = "<group>"; };
+		663BD600DCBC17E1CE8324DD /* InstallationProofView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallationProofView.swift; sourceTree = "<group>"; };
+		6850C145D682436FCA5A7782 /* GweiloLiveActivityBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GweiloLiveActivityBundle.swift; sourceTree = "<group>"; };
+		6B97913905094E27DCF42A43 /* GweiloApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GweiloApp.swift; sourceTree = "<group>"; };
+		6BC5292FAE9E54AAA6FB65D5 /* AdminUsersClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminUsersClient.swift; sourceTree = "<group>"; };
+		70CADE5ECC654C7EFD939BBF /* WidgetPreviewSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPreviewSeeder.swift; sourceTree = "<group>"; };
+		72A00EC671D3C5F2AED22C97 /* RankingsEntrancePresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RankingsEntrancePresentationTests.swift; sourceTree = "<group>"; };
+		76B7DB1BD0DCA38B6979AB44 /* PlayerProfilePresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerProfilePresentationTests.swift; sourceTree = "<group>"; };
+		7733DAE6890D55135B786D21 /* SessionsHeader.mp4 */ = {isa = PBXFileReference; path = SessionsHeader.mp4; sourceTree = "<group>"; };
+		7A9391F1239E602BBF63632B /* AppDataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDataStore.swift; sourceTree = "<group>"; };
+		7B184252000811E5ACACA38B /* RankingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RankingsView.swift; sourceTree = "<group>"; };
+		7B22ED3D516D437AC9956D7A /* GweiloEntrancePresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GweiloEntrancePresentation.swift; sourceTree = "<group>"; };
+		7BE5ACD696CAB1A99AD1E621 /* AdminActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminActivityView.swift; sourceTree = "<group>"; };
+		7DF6A7D394A2D0829E50769F /* DemoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoModels.swift; sourceTree = "<group>"; };
+		81B7F2D7209C7770516B928A /* SupabaseAuthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseAuthClient.swift; sourceTree = "<group>"; };
+		836C62CA1BA593C6086E12FA /* RankingsHeader.mp4 */ = {isa = PBXFileReference; path = RankingsHeader.mp4; sourceTree = "<group>"; };
+		8AE4ABC062F3F1DF82774620 /* PlayerProfilePresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerProfilePresentation.swift; sourceTree = "<group>"; };
+		8BE50ABE3A23D1733CD0BA55 /* WatchSessionCreationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSessionCreationView.swift; sourceTree = "<group>"; };
+		8DF1AF99A3610776D36C59AB /* MatchResultWin.mp4 */ = {isa = PBXFileReference; path = MatchResultWin.mp4; sourceTree = "<group>"; };
+		8ECEA56D670948FA0072215C /* GweiloWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GweiloWatch.entitlements; sourceTree = "<group>"; };
+		8FABDA5AA002D968B8801C21 /* GweiloIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = GweiloIcon.icon; sourceTree = "<group>"; };
+		903FA35D3839FABA2B158AD6 /* GweiloWatchWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GweiloWatchWidgets.entitlements; sourceTree = "<group>"; };
+		926BC005373CE199C1266A45 /* SessionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionDetailView.swift; sourceTree = "<group>"; };
+		965A75052D4DB56E892E0BB4 /* AdminUsersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminUsersView.swift; sourceTree = "<group>"; };
+		996D3A96CD475A1533426CD5 /* AdminActivityClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminActivityClient.swift; sourceTree = "<group>"; };
+		9A08C2057F03A679FEA20ABC /* MatchResultLoss.mp4 */ = {isa = PBXFileReference; path = MatchResultLoss.mp4; sourceTree = "<group>"; };
+		9A8688A7F268AA1E1587BAE3 /* SessionPlayerCountPlaceholder.mp4 */ = {isa = PBXFileReference; path = SessionPlayerCountPlaceholder.mp4; sourceTree = "<group>"; };
+		9DDEB2D932BAE0F03FB24EA0 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		9EAA8F10E3536D94CFB770CE /* AppConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfiguration.swift; sourceTree = "<group>"; };
+		A2EE800B1D256FCEBB04F9CA /* GweiloWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GweiloWatchApp.swift; sourceTree = "<group>"; };
+		A2F91443DFAF16B9537A6ABF /* WatchWidgetSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchWidgetSyncService.swift; sourceTree = "<group>"; };
+		A3118FC902F9D393E9F67543 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A3855D904A81D155F40B6E0A /* WatchWorkoutManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchWorkoutManager.swift; sourceTree = "<group>"; };
+		AB15A971ED080CBD4DA6F18C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		AC23DCD01FC8DE2DC3BCCC6E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		ACEDE9089430DC537C52FE02 /* ComingSoonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComingSoonView.swift; sourceTree = "<group>"; };
+		AD4D4EEBA434732E0387A39C /* GweiloLoginHero.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = GweiloLoginHero.mov; sourceTree = "<group>"; };
+		AE27238D76F8AAA113EF6FB4 /* IPhoneWatchSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPhoneWatchSyncService.swift; sourceTree = "<group>"; };
+		AF4F3C55299600DF7F937366 /* IPhoneWorkoutLaunchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPhoneWorkoutLaunchService.swift; sourceTree = "<group>"; };
+		AFE83D243D79C6ABF5A41BCA /* GweiloLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GweiloLoadingView.swift; sourceTree = "<group>"; };
+		B8BD3154FC539F2FFB82EAEE /* GweiloClubWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GweiloClubWidget.swift; sourceTree = "<group>"; };
+		B8DBC3CFD3C7019804CD84D8 /* Gweilo.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Gweilo.entitlements; sourceTree = "<group>"; };
+		BA88FB3833EA229A5DB870A0 /* MissionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionModels.swift; sourceTree = "<group>"; };
+		C345EBA5108A70DE9DB2C6F3 /* GweiloWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = GweiloWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C9264C797925BBEA7CC946CB /* RivalryMissionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RivalryMissionsView.swift; sourceTree = "<group>"; };
+		D2961E522C858CF2D0BA5B16 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		D2DAD2974BCA37E8B88A6357 /* EloCalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EloCalculatorView.swift; sourceTree = "<group>"; };
+		D57B36C393B99E8531574EB6 /* Gweilo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Gweilo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D70068E15F92AF56CD3CA6C2 /* MatchOutcomeBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchOutcomeBadge.swift; sourceTree = "<group>"; };
+		E0A27FBB6BA961B030145968 /* NotificationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationModels.swift; sourceTree = "<group>"; };
+		E557AB3E54730DE5E6FA18DC /* NotificationModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationModelsTests.swift; sourceTree = "<group>"; };
+		E9920CC2135CF7EC29679886 /* SupabaseDataClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseDataClient.swift; sourceTree = "<group>"; };
+		F24DACFB92DCB222E4F6075F /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		F4226CAE4B4BE4E0ACB3DA55 /* AuthStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthStore.swift; sourceTree = "<group>"; };
+		FDF0D8DD6FAD2DCC21E24FD7 /* GweiloLiveActivity.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = GweiloLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FFA5B4C4F21832F2E27C1477 /* SessionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionsView.swift; sourceTree = "<group>"; };
+		FFB5B7E10D18D5827690DD78 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		00F2F11908D50DB052D06866 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D57B36C393B99E8531574EB6 /* Gweilo.app */,
+				FDF0D8DD6FAD2DCC21E24FD7 /* GweiloLiveActivity.appex */,
+				11454FC6A9CA7A8DCD47CE4D /* GweiloTests.xctest */,
+				183A1AAAAC86CB53FF5583C0 /* GweiloWatch.app */,
+				C345EBA5108A70DE9DB2C6F3 /* GweiloWatchWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		04A0144C9CF40B9ECAF30026 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				5228EA448D3385CA3C87F404 /* GweiloTheme.swift */,
+				D70068E15F92AF56CD3CA6C2 /* MatchOutcomeBadge.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		11629FBFFBC3FDA7A83C7971 /* Missions */ = {
+			isa = PBXGroup;
+			children = (
+				C9264C797925BBEA7CC946CB /* RivalryMissionsView.swift */,
+			);
+			path = Missions;
+			sourceTree = "<group>";
+		};
+		1B9D0631E73BF2D2DAC80079 /* Sessions */ = {
+			isa = PBXGroup;
+			children = (
+				926BC005373CE199C1266A45 /* SessionDetailView.swift */,
+				FFA5B4C4F21832F2E27C1477 /* SessionsView.swift */,
+			);
+			path = Sessions;
+			sourceTree = "<group>";
+		};
+		1E9891ABEC84B51223DB59B5 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				4BAF9FD8B12EE5F0E44C8308 /* AccountSettingsClient.swift */,
+				996D3A96CD475A1533426CD5 /* AdminActivityClient.swift */,
+				6BC5292FAE9E54AAA6FB65D5 /* AdminUsersClient.swift */,
+				9EAA8F10E3536D94CFB770CE /* AppConfiguration.swift */,
+				7A9391F1239E602BBF63632B /* AppDataStore.swift */,
+				AE27238D76F8AAA113EF6FB4 /* IPhoneWatchSyncService.swift */,
+				AF4F3C55299600DF7F937366 /* IPhoneWorkoutLaunchService.swift */,
+				04AE9254F7E14FC7FA678C1E /* PushNotificationManager.swift */,
+				22089200E3B4244D68379C9B /* RivalryMissionsClient.swift */,
+				0DCE7C2CE455DD7B85A4F8BE /* SessionLiveActivityManager.swift */,
+				81B7F2D7209C7770516B928A /* SupabaseAuthClient.swift */,
+				E9920CC2135CF7EC29679886 /* SupabaseDataClient.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		28A57C2A7079CB6815C83A22 /* GweiloWatch */ = {
+			isa = PBXGroup;
+			children = (
+				552678F6015297DF1CF5D7B2 /* Assets.xcassets */,
+				8ECEA56D670948FA0072215C /* GweiloWatch.entitlements */,
+				A2EE800B1D256FCEBB04F9CA /* GweiloWatchApp.swift */,
+				663BD600DCBC17E1CE8324DD /* InstallationProofView.swift */,
+				D2961E522C858CF2D0BA5B16 /* PrivacyInfo.xcprivacy */,
+				44A3CDC50DF234F61B288D59 /* WatchAppDelegate.swift */,
+				8BE50ABE3A23D1733CD0BA55 /* WatchSessionCreationView.swift */,
+				A2F91443DFAF16B9537A6ABF /* WatchWidgetSyncService.swift */,
+				A3855D904A81D155F40B6E0A /* WatchWorkoutManager.swift */,
+			);
+			path = GweiloWatch;
+			sourceTree = "<group>";
+		};
+		30CA3CDD32BDD4D85A8F68A9 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				FFB5B7E10D18D5827690DD78 /* Base.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		3B74F4F8641A98B15052BB2C /* App */ = {
+			isa = PBXGroup;
+			children = (
+				6B97913905094E27DCF42A43 /* GweiloApp.swift */,
+				3FDFE13A0BFF7369FF6622CD /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		3CCC1520F919B1127FD361E9 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				ACEDE9089430DC537C52FE02 /* ComingSoonView.swift */,
+				7B22ED3D516D437AC9956D7A /* GweiloEntrancePresentation.swift */,
+				AFE83D243D79C6ABF5A41BCA /* GweiloLoadingView.swift */,
+				0A89AD0EDDF6A5DBE39C9D28 /* LoopingBundleVideo.swift */,
+				00C47289CB71A6BA84ADB26F /* OneShotBundleVideo.swift */,
+				4F872CCF78C524B60C91A2BF /* PlayerIdentityAvatar.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		4839EA7EFC6AFAB04C9B1C97 /* Calculator */ = {
+			isa = PBXGroup;
+			children = (
+				D2DAD2974BCA37E8B88A6357 /* EloCalculatorView.swift */,
+			);
+			path = Calculator;
+			sourceTree = "<group>";
+		};
+		5D160016085DB3D1CAB6F3A6 /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				1E25BE9A405388FEFFF7C68E /* AccountSettingsView.swift */,
+				F4226CAE4B4BE4E0ACB3DA55 /* AuthStore.swift */,
+				564CF19864AC0C89C4958D12 /* SignInView.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+		684A7BAE3D4FD416F6ADFC09 /* Scoring */ = {
+			isa = PBXGroup;
+			children = (
+				268C50CE55F886538AEFBFF7 /* ScoreEntryView.swift */,
+			);
+			path = Scoring;
+			sourceTree = "<group>";
+		};
+		7EC89615656677B025797A37 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				48E67F5AF76CD8E21D79EC84 /* AppModels.swift */,
+				7DF6A7D394A2D0829E50769F /* DemoModels.swift */,
+				5E9D1BF1A9883E36186DA50C /* GweiloWatchSessionCreation.swift */,
+				45EB3F3AC65922CCFD82DBBF /* GweiloWidgetSnapshot.swift */,
+				BA88FB3833EA229A5DB870A0 /* MissionModels.swift */,
+				E0A27FBB6BA961B030145968 /* NotificationModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		85B2FBAFA91AAC7FCF1E1A96 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				E7DF23BCA121388911BB3FE2 /* Admin */,
+				5D160016085DB3D1CAB6F3A6 /* Auth */,
+				4839EA7EFC6AFAB04C9B1C97 /* Calculator */,
+				EAEFCFAF5D05D1815F508F17 /* Home */,
+				11629FBFFBC3FDA7A83C7971 /* Missions */,
+				A2CE0EDCD37CA307050411D0 /* Notifications */,
+				95828CD6C3CA673EAB1C3DEB /* Rankings */,
+				684A7BAE3D4FD416F6ADFC09 /* Scoring */,
+				1B9D0631E73BF2D2DAC80079 /* Sessions */,
+				3CCC1520F919B1127FD361E9 /* Shared */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		90CB05099E496F98E917229A /* GweiloTests */ = {
+			isa = PBXGroup;
+			children = (
+				27E4646D603B39A4A78C8FD0 /* DemoScoreboardTests.swift */,
+				E557AB3E54730DE5E6FA18DC /* NotificationModelsTests.swift */,
+				76B7DB1BD0DCA38B6979AB44 /* PlayerProfilePresentationTests.swift */,
+				72A00EC671D3C5F2AED22C97 /* RankingsEntrancePresentationTests.swift */,
+				17C69EAB954AC11053D8E07C /* SessionDetailModelTests.swift */,
+				59ABEA79FAC8AE8E17FFF025 /* WatchSessionCreationTests.swift */,
+			);
+			path = GweiloTests;
+			sourceTree = "<group>";
+		};
+		95828CD6C3CA673EAB1C3DEB /* Rankings */ = {
+			isa = PBXGroup;
+			children = (
+				8AE4ABC062F3F1DF82774620 /* PlayerProfilePresentation.swift */,
+				4610EE4B9881A99E245180AA /* RankingsEntrancePresentation.swift */,
+				7B184252000811E5ACACA38B /* RankingsView.swift */,
+			);
+			path = Rankings;
+			sourceTree = "<group>";
+		};
+		A2CE0EDCD37CA307050411D0 /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+				1F08B516E8FE92225D86385D /* NotificationSettingsSection.swift */,
+			);
+			path = Notifications;
+			sourceTree = "<group>";
+		};
+		A7BAB78CC44097EBEADFD77D /* LiveActivities */ = {
+			isa = PBXGroup;
+			children = (
+				30166A2305A5917B00BFCC74 /* GweiloSessionActivityAttributes.swift */,
+				70CADE5ECC654C7EFD939BBF /* WidgetPreviewSeeder.swift */,
+			);
+			path = LiveActivities;
+			sourceTree = "<group>";
+		};
+		AAEC06351FBB24F8423AE245 = {
+			isa = PBXGroup;
+			children = (
+				30CA3CDD32BDD4D85A8F68A9 /* Config */,
+				B6C78A4A6757C358BCCA941E /* Gweilo */,
+				C04A65B6F05571C56C28690D /* GweiloLiveActivity */,
+				90CB05099E496F98E917229A /* GweiloTests */,
+				28A57C2A7079CB6815C83A22 /* GweiloWatch */,
+				DEFCFBC917647C3958C89557 /* GweiloWatchWidgets */,
+				00F2F11908D50DB052D06866 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B6C78A4A6757C358BCCA941E /* Gweilo */ = {
+			isa = PBXGroup;
+			children = (
+				B8DBC3CFD3C7019804CD84D8 /* Gweilo.entitlements */,
+				3B74F4F8641A98B15052BB2C /* App */,
+				04A0144C9CF40B9ECAF30026 /* DesignSystem */,
+				85B2FBAFA91AAC7FCF1E1A96 /* Features */,
+				A7BAB78CC44097EBEADFD77D /* LiveActivities */,
+				7EC89615656677B025797A37 /* Models */,
+				D371E3EBA7E3922782D83E7F /* Resources */,
+				1E9891ABEC84B51223DB59B5 /* Services */,
+			);
+			path = Gweilo;
+			sourceTree = "<group>";
+		};
+		C04A65B6F05571C56C28690D /* GweiloLiveActivity */ = {
+			isa = PBXGroup;
+			children = (
+				B8BD3154FC539F2FFB82EAEE /* GweiloClubWidget.swift */,
+				369CDFE1AEDB49B9F5834097 /* GweiloLiveActivity.entitlements */,
+				6850C145D682436FCA5A7782 /* GweiloLiveActivityBundle.swift */,
+				1B2CF2BA10F3D885961BF0E1 /* GweiloSessionLiveActivity.swift */,
+				AC23DCD01FC8DE2DC3BCCC6E /* PrivacyInfo.xcprivacy */,
+			);
+			path = GweiloLiveActivity;
+			sourceTree = "<group>";
+		};
+		D371E3EBA7E3922782D83E7F /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A3118FC902F9D393E9F67543 /* Assets.xcassets */,
+				8FABDA5AA002D968B8801C21 /* GweiloIcon.icon */,
+				50BE1BBE42923C1E7EBBCE70 /* GweiloLoader.mp4 */,
+				AD4D4EEBA434732E0387A39C /* GweiloLoginHero.mov */,
+				60682063A4EBAEA403DA19DE /* MatchResultDraw.mp4 */,
+				9A08C2057F03A679FEA20ABC /* MatchResultLoss.mp4 */,
+				8DF1AF99A3610776D36C59AB /* MatchResultWin.mp4 */,
+				5EE415AFE142DC3130B1B25D /* PodiumGoldFrame.mp4 */,
+				9DDEB2D932BAE0F03FB24EA0 /* PrivacyInfo.xcprivacy */,
+				836C62CA1BA593C6086E12FA /* RankingsHeader.mp4 */,
+				9A8688A7F268AA1E1587BAE3 /* SessionPlayerCountPlaceholder.mp4 */,
+				7733DAE6890D55135B786D21 /* SessionsHeader.mp4 */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		DEFCFBC917647C3958C89557 /* GweiloWatchWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				05BC9ACF6E2F95451C624946 /* Assets.xcassets */,
+				903FA35D3839FABA2B158AD6 /* GweiloWatchWidgets.entitlements */,
+				3660248C61BCE3594EF8E3B1 /* GweiloWatchWidgets.swift */,
+				AB15A971ED080CBD4DA6F18C /* PrivacyInfo.xcprivacy */,
+			);
+			path = GweiloWatchWidgets;
+			sourceTree = "<group>";
+		};
+		E7DF23BCA121388911BB3FE2 /* Admin */ = {
+			isa = PBXGroup;
+			children = (
+				7BE5ACD696CAB1A99AD1E621 /* AdminActivityView.swift */,
+				198D4C144233E4D3DD73A8B5 /* AdminMissionsView.swift */,
+				965A75052D4DB56E892E0BB4 /* AdminUsersView.swift */,
+			);
+			path = Admin;
+			sourceTree = "<group>";
+		};
+		EAEFCFAF5D05D1815F508F17 /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				F24DACFB92DCB222E4F6075F /* HomeView.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1AF0EFCB0D820CB6F4588FFA /* GweiloWatchWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 63B867F6818AF613556C6FF6 /* Build configuration list for PBXNativeTarget "GweiloWatchWidgets" */;
+			buildPhases = (
+				63822CE04856EFC2AFDAF7BF /* Sources */,
+				C6F06CADBBB2E419906064EF /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GweiloWatchWidgets;
+			packageProductDependencies = (
+			);
+			productName = GweiloWatchWidgets;
+			productReference = C345EBA5108A70DE9DB2C6F3 /* GweiloWatchWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		1C09AB1BFC29BDD6DE201954 /* Gweilo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5D6961C363C4DFDFB9104A96 /* Build configuration list for PBXNativeTarget "Gweilo" */;
+			buildPhases = (
+				40BEEA23F580F18C2331A9B3 /* Sources */,
+				775ED290DFD6028D20503CB0 /* Resources */,
+				9A13EC83472617DD5C19B319 /* Embed Foundation Extensions */,
+				BF540C22341B2205F0AF6F2B /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1B2BCC31D8B1A1A7E242CFA6 /* PBXTargetDependency */,
+				77DE8758E1CBF78FF3DC68F7 /* PBXTargetDependency */,
+			);
+			name = Gweilo;
+			packageProductDependencies = (
+			);
+			productName = Gweilo;
+			productReference = D57B36C393B99E8531574EB6 /* Gweilo.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9550F85D0C28B41CDD683F48 /* GweiloLiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FE39425A6DFF751C41CFBE4E /* Build configuration list for PBXNativeTarget "GweiloLiveActivity" */;
+			buildPhases = (
+				23996B6AFB7B0C23D8A67733 /* Sources */,
+				79A0CE489B81F7DA21A810FA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GweiloLiveActivity;
+			packageProductDependencies = (
+			);
+			productName = GweiloLiveActivity;
+			productReference = FDF0D8DD6FAD2DCC21E24FD7 /* GweiloLiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9D1F11CCE208E190BC7E0CFF /* GweiloTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BE43AD1BC18E66E006C30B9F /* Build configuration list for PBXNativeTarget "GweiloTests" */;
+			buildPhases = (
+				3D65861666EB2268D5C31844 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6CFD9566D9F50CDED10B3960 /* PBXTargetDependency */,
+			);
+			name = GweiloTests;
+			packageProductDependencies = (
+			);
+			productName = GweiloTests;
+			productReference = 11454FC6A9CA7A8DCD47CE4D /* GweiloTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A44D9B744D8403DFA74311CD /* GweiloWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5312780896C573159946BD25 /* Build configuration list for PBXNativeTarget "GweiloWatch" */;
+			buildPhases = (
+				1D9CABFB19CB22ED41C7E8B1 /* Sources */,
+				505AA07865209A7A9D5582E3 /* Resources */,
+				F4C54A6716BA8DBE5B279EFE /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5089EA501BB9A202ED193919 /* PBXTargetDependency */,
+			);
+			name = GweiloWatch;
+			packageProductDependencies = (
+			);
+			productName = GweiloWatch;
+			productReference = 183A1AAAAC86CB53FF5583C0 /* GweiloWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		740525867FEB88315EE1A3A1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					1AF0EFCB0D820CB6F4588FFA = {
+						DevelopmentTeam = 5JKSYD4AUC;
+						ProvisioningStyle = Automatic;
+					};
+					1C09AB1BFC29BDD6DE201954 = {
+						DevelopmentTeam = 5JKSYD4AUC;
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = "[\"com.apple.HealthKit\": [\"enabled\": 1], \"com.apple.Push\": [\"enabled\": 1]]";
+					};
+					9550F85D0C28B41CDD683F48 = {
+						DevelopmentTeam = 5JKSYD4AUC;
+						ProvisioningStyle = Automatic;
+					};
+					9D1F11CCE208E190BC7E0CFF = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					A44D9B744D8403DFA74311CD = {
+						DevelopmentTeam = 5JKSYD4AUC;
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = "[\"com.apple.HealthKit\": [\"enabled\": 1]]";
+					};
+				};
+			};
+			buildConfigurationList = 94B98189CA652505EE3E1109 /* Build configuration list for PBXProject "Gweilo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = AAEC06351FBB24F8423AE245;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 00F2F11908D50DB052D06866 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1C09AB1BFC29BDD6DE201954 /* Gweilo */,
+				A44D9B744D8403DFA74311CD /* GweiloWatch */,
+				1AF0EFCB0D820CB6F4588FFA /* GweiloWatchWidgets */,
+				9550F85D0C28B41CDD683F48 /* GweiloLiveActivity */,
+				9D1F11CCE208E190BC7E0CFF /* GweiloTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		505AA07865209A7A9D5582E3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				75F4B9DCCB477ED912743CD7 /* Assets.xcassets in Resources */,
+				56AEF6C0D11737EB42716B50 /* GweiloIcon.icon in Resources */,
+				50D1E3C005C0FB05A4D9C9E9 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		775ED290DFD6028D20503CB0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				86BD73C990C5813C363CF084 /* Assets.xcassets in Resources */,
+				81AEEF5CD87CC4533B850FC1 /* GweiloIcon.icon in Resources */,
+				5E538D8615FAC95CD084862D /* GweiloLoader.mp4 in Resources */,
+				20B6307C8878A58E13163217 /* GweiloLoginHero.mov in Resources */,
+				C6F6E35DBE2D1A37A7A74666 /* MatchResultDraw.mp4 in Resources */,
+				CBCE0B707CC38DF94168051A /* MatchResultLoss.mp4 in Resources */,
+				976DA4F801A0E1D0EFD046D5 /* MatchResultWin.mp4 in Resources */,
+				B44A336A4AA50296096DE7FE /* PodiumGoldFrame.mp4 in Resources */,
+				561BC41A6A131B9DEB412923 /* PrivacyInfo.xcprivacy in Resources */,
+				85A7BB663B88CAC1CD8B99C5 /* RankingsHeader.mp4 in Resources */,
+				57ABE6B890359977A1FB85A8 /* SessionPlayerCountPlaceholder.mp4 in Resources */,
+				016B6681FC1E0C12A7A9FFEF /* SessionsHeader.mp4 in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		79A0CE489B81F7DA21A810FA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				010BC9C03A43E8382919EBF5 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C6F06CADBBB2E419906064EF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DCB7AAB4648390CD4AEE591D /* Assets.xcassets in Resources */,
+				9624CD4EBA84BB0E6FA7D645 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1D9CABFB19CB22ED41C7E8B1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3A823F10C8E7EB19317764C9 /* AppModels.swift in Sources */,
+				54DAC83850172B46C8769464 /* GweiloWatchApp.swift in Sources */,
+				9328BDA4174C6F3D6223902B /* GweiloWatchSessionCreation.swift in Sources */,
+				91782CFD6CC5EB1C2BDFB505 /* GweiloWidgetSnapshot.swift in Sources */,
+				F5B5A655B088DCFEE9497724 /* InstallationProofView.swift in Sources */,
+				77B3E9FCA07524ACACB2A20F /* WatchAppDelegate.swift in Sources */,
+				A1F2630A5DD293AA0253F049 /* WatchSessionCreationView.swift in Sources */,
+				66831546190DA3D57251B8CC /* WatchWidgetSyncService.swift in Sources */,
+				C80DC68FA0AF7D263AA9034B /* WatchWorkoutManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		23996B6AFB7B0C23D8A67733 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DA061F6432ABAF7C6EC89F99 /* GweiloClubWidget.swift in Sources */,
+				8D1408A8F9B01648DBE61A69 /* GweiloLiveActivityBundle.swift in Sources */,
+				51E754AB737FAF3F44E3CFAE /* GweiloSessionActivityAttributes.swift in Sources */,
+				4F0E586694B69BDD296AFEF8 /* GweiloSessionLiveActivity.swift in Sources */,
+				2C8C06322913C6F128A36ED4 /* GweiloWidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3D65861666EB2268D5C31844 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F57E09C0A7AA81090D62CB9A /* DemoScoreboardTests.swift in Sources */,
+				C4CA2FD844FE65E9B396338B /* NotificationModelsTests.swift in Sources */,
+				11E567D10B547BE4C497154B /* PlayerProfilePresentationTests.swift in Sources */,
+				850A62CE104DAF4B3AE8D9FC /* RankingsEntrancePresentationTests.swift in Sources */,
+				DFD827A1931C1DC300406B6F /* SessionDetailModelTests.swift in Sources */,
+				DEB86BE57E3A10BD99495ECF /* WatchSessionCreationTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		40BEEA23F580F18C2331A9B3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FD30CA2E9357FA39FB1E5071 /* AccountSettingsClient.swift in Sources */,
+				869745E40ECDADB1999E8003 /* AccountSettingsView.swift in Sources */,
+				190B6190904AA465A65A5C70 /* AdminActivityClient.swift in Sources */,
+				E2C863D657185B22C0D6098A /* AdminActivityView.swift in Sources */,
+				A8DA63BBBCE8ABCE111F375D /* AdminMissionsView.swift in Sources */,
+				0BD4DE81D984B7136F367E1C /* AdminUsersClient.swift in Sources */,
+				84E043768398EB96FB5215DC /* AdminUsersView.swift in Sources */,
+				B8262BA3741DA2CD4C8CCC14 /* AppConfiguration.swift in Sources */,
+				91288BAE4D4C088202350361 /* AppDataStore.swift in Sources */,
+				60B73CBFE72D64CD934D7972 /* AppModels.swift in Sources */,
+				9117A1CEE63B8E6C4ABD7EEC /* AuthStore.swift in Sources */,
+				FD5424828BDCE30603A82246 /* ComingSoonView.swift in Sources */,
+				6088070E02E7E8AA9D32752E /* DemoModels.swift in Sources */,
+				4A3D464DB299E2012D431E29 /* EloCalculatorView.swift in Sources */,
+				D59F534CB27B7B52A1A7625B /* GweiloApp.swift in Sources */,
+				A478063440D3A3C3D68695A5 /* GweiloEntrancePresentation.swift in Sources */,
+				9085C07A076D4150BB18A1AC /* GweiloLoadingView.swift in Sources */,
+				EF67633C10A3191A24652CD8 /* GweiloSessionActivityAttributes.swift in Sources */,
+				1310F1A69B0CCB56E33CF243 /* GweiloTheme.swift in Sources */,
+				F298DF9F73E2786A63D0B6F9 /* GweiloWatchSessionCreation.swift in Sources */,
+				C3D4B4640B8D278679A5C903 /* GweiloWidgetSnapshot.swift in Sources */,
+				E8247F346278F9CF701BB2B6 /* HomeView.swift in Sources */,
+				1013B6008BA22DEDA6BA0F27 /* IPhoneWatchSyncService.swift in Sources */,
+				C990DF7E8DB14509AE7694D3 /* IPhoneWorkoutLaunchService.swift in Sources */,
+				D4AFFC6E28684F7D31B7E522 /* LoopingBundleVideo.swift in Sources */,
+				FDD5CB33EA3792E1AB6CB315 /* MatchOutcomeBadge.swift in Sources */,
+				498720AA9A0FBD12D822455E /* MissionModels.swift in Sources */,
+				92F1BDB8E8BFF855BA726198 /* NotificationModels.swift in Sources */,
+				C04A0434CFBFF3FE50EDB5BF /* NotificationSettingsSection.swift in Sources */,
+				BCAF85EEA6F7E6362468CD4C /* OneShotBundleVideo.swift in Sources */,
+				5A1269E3118107C569B12A1E /* PlayerIdentityAvatar.swift in Sources */,
+				0762DD584644EB8E00146A37 /* PlayerProfilePresentation.swift in Sources */,
+				B4A481FD81E27E8A7AA4256D /* PushNotificationManager.swift in Sources */,
+				1F5787DB824D78DB941B3EFF /* RankingsEntrancePresentation.swift in Sources */,
+				5791770ED5F8AC7A350FC517 /* RankingsView.swift in Sources */,
+				B9F54303CCCA90A8ACF98E71 /* RivalryMissionsClient.swift in Sources */,
+				237A431D6D9C09391F5F8800 /* RivalryMissionsView.swift in Sources */,
+				5999C1D880A0425F482E0121 /* RootView.swift in Sources */,
+				051CC29162BEDE7D6F2D922B /* ScoreEntryView.swift in Sources */,
+				88C3C819902499ADBD167ED1 /* SessionDetailView.swift in Sources */,
+				AC61EDD0E15147C05806A672 /* SessionLiveActivityManager.swift in Sources */,
+				A294C92BBDF34A6406639988 /* SessionsView.swift in Sources */,
+				67804F149A883E42F2AD0FD1 /* SignInView.swift in Sources */,
+				82EEEE3BD47986ACEB44E0E8 /* SupabaseAuthClient.swift in Sources */,
+				95E7DDC059E46F2C64B1B704 /* SupabaseDataClient.swift in Sources */,
+				0BE4CF6EB6F639D991DC3497 /* WidgetPreviewSeeder.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		63822CE04856EFC2AFDAF7BF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				079F8EC6012C7623921A7027 /* GweiloWatchWidgets.swift in Sources */,
+				D1B00A77F447867D5D04729F /* GweiloWidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1B2BCC31D8B1A1A7E242CFA6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9550F85D0C28B41CDD683F48 /* GweiloLiveActivity */;
+			targetProxy = 561CF314D3E194536DA1BD61 /* PBXContainerItemProxy */;
+		};
+		5089EA501BB9A202ED193919 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1AF0EFCB0D820CB6F4588FFA /* GweiloWatchWidgets */;
+			targetProxy = ECEE6A980333AF439B67E4C4 /* PBXContainerItemProxy */;
+		};
+		6CFD9566D9F50CDED10B3960 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1C09AB1BFC29BDD6DE201954 /* Gweilo */;
+			targetProxy = F08F4A6343A5D35909BB7FB3 /* PBXContainerItemProxy */;
+		};
+		77DE8758E1CBF78FF3DC68F7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A44D9B744D8403DFA74311CD /* GweiloWatch */;
+			targetProxy = D30575061BA579744F23E8EA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0049FD6BBEC405FE54ED892E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = FFB5B7E10D18D5827690DD78 /* Base.xcconfig */;
+			buildSettings = {
+				APS_ENVIRONMENT = development;
+				ASSETCATALOG_COMPILER_APPICON_NAME = GweiloIcon;
+				CODE_SIGN_ENTITLEMENTS = Gweilo/Gweilo.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 5JKSYD4AUC;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Gweilo/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivantomicic.gweilo;
+				PRODUCT_NAME = Gweilo;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		3453D80E23C6DBC23F830740 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = FFB5B7E10D18D5827690DD78 /* Base.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = GweiloLiveActivity/GweiloLiveActivity.entitlements;
+				DEVELOPMENT_TEAM = 5JKSYD4AUC;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GweiloLiveActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivantomicic.gweilo.LiveActivity;
+				PRODUCT_NAME = GweiloLiveActivity;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		3A75CC554CAB1BB4064F1141 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = FFB5B7E10D18D5827690DD78 /* Base.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = GweiloLiveActivity/GweiloLiveActivity.entitlements;
+				DEVELOPMENT_TEAM = 5JKSYD4AUC;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GweiloLiveActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivantomicic.gweilo.LiveActivity;
+				PRODUCT_NAME = GweiloLiveActivity;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		62C129B147ADB2656CA9ECF1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
+		6C24CBFBF488524103173BFE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = GweiloWatchWidgets/GweiloWatchWidgets.entitlements;
+				DEVELOPMENT_TEAM = 5JKSYD4AUC;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GweiloWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivantomicic.gweilo.watchkitapp.widgets;
+				PRODUCT_NAME = GweiloWatchWidgets;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		9D91817FE7418E547A31ACAB /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = FFB5B7E10D18D5827690DD78 /* Base.xcconfig */;
+			buildSettings = {
+				APS_ENVIRONMENT = production;
+				ASSETCATALOG_COMPILER_APPICON_NAME = GweiloIcon;
+				CODE_SIGN_ENTITLEMENTS = Gweilo/Gweilo.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 5JKSYD4AUC;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Gweilo/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivantomicic.gweilo;
+				PRODUCT_NAME = Gweilo;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A49A8EFE712643B591784270 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = GweiloIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = GweiloWatch/GweiloWatch.entitlements;
+				DEVELOPMENT_TEAM = 5JKSYD4AUC;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GweiloWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivantomicic.gweilo.watchkitapp;
+				PRODUCT_NAME = GweiloWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		BB01E7013B5CA71ABDF19782 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = GweiloIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = GweiloWatch/GweiloWatch.entitlements;
+				DEVELOPMENT_TEAM = 5JKSYD4AUC;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GweiloWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivantomicic.gweilo.watchkitapp;
+				PRODUCT_NAME = GweiloWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		C40419E7D4848518EA6FD574 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivantomicic.gweilo.tests;
+				SDKROOT = iphoneos;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Gweilo.app/Gweilo";
+			};
+			name = Debug;
+		};
+		C5B12DDF7866DA609A0D51B1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		D1A4F7C7A2186A00A8A86F3F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivantomicic.gweilo.tests;
+				SDKROOT = iphoneos;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Gweilo.app/Gweilo";
+			};
+			name = Release;
+		};
+		D1FA7A2CF677965776C27FBA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = GweiloWatchWidgets/GweiloWatchWidgets.entitlements;
+				DEVELOPMENT_TEAM = 5JKSYD4AUC;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GweiloWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivantomicic.gweilo.watchkitapp.widgets;
+				PRODUCT_NAME = GweiloWatchWidgets;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5312780896C573159946BD25 /* Build configuration list for PBXNativeTarget "GweiloWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB01E7013B5CA71ABDF19782 /* Debug */,
+				A49A8EFE712643B591784270 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5D6961C363C4DFDFB9104A96 /* Build configuration list for PBXNativeTarget "Gweilo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0049FD6BBEC405FE54ED892E /* Debug */,
+				9D91817FE7418E547A31ACAB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		63B867F6818AF613556C6FF6 /* Build configuration list for PBXNativeTarget "GweiloWatchWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6C24CBFBF488524103173BFE /* Debug */,
+				D1FA7A2CF677965776C27FBA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		94B98189CA652505EE3E1109 /* Build configuration list for PBXProject "Gweilo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C5B12DDF7866DA609A0D51B1 /* Debug */,
+				62C129B147ADB2656CA9ECF1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BE43AD1BC18E66E006C30B9F /* Build configuration list for PBXNativeTarget "GweiloTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C40419E7D4848518EA6FD574 /* Debug */,
+				D1A4F7C7A2186A00A8A86F3F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FE39425A6DFF751C41CFBE4E /* Build configuration list for PBXNativeTarget "GweiloLiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3A75CC554CAB1BB4064F1141 /* Debug */,
+				3453D80E23C6DBC23F830740 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 740525867FEB88315EE1A3A1 /* Project object */;
+}

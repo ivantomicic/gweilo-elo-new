@@ -64,7 +64,7 @@ APNS_DEVELOPMENT_PRIVATE_KEY_BASE64
 
 ### 3. Let Xcode provision the extension
 
-Open `ios/Gweilo.xcodeproj`, select the `GweiloLiveActivity` target, then open
+Open `ios/Gweilo/Gweilo.xcodeproj`, select the `GweiloLiveActivity` target, then open
 Signing & Capabilities:
 
 - enable `Automatically manage signing`;
