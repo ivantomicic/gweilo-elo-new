@@ -27,11 +27,12 @@ export function NavMain({
 			<SidebarGroupContent className="flex flex-col gap-2">
 				<SidebarMenu>
 					{items.map((item) => {
-						const isActive = currentPathname === item.url;
+						const isActive = currentPathname === item.url ||
+							(item.url === "/statistics" && /^\/(player|team)\//.test(currentPathname));
 						return (
 							<SidebarMenuItem key={item.title}>
 								<SidebarMenuButton asChild tooltip={item.title} isActive={isActive}>
-									<Link href={item.url}>
+									<Link href={item.url} aria-current={isActive ? "page" : undefined}>
 										{item.icon && <item.icon />}
 										<span>{item.title}</span>
 									</Link>

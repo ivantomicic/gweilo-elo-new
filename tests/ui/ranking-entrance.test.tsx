@@ -67,6 +67,6 @@ test("production rankings use the entrance for all categories with stable keys a
 	assert.match(page, /const key = isTeam \? item\.team_id : item\.player_id/);
 	assert.match(page, /\$\{Math\.round\(item\.elo\)\} Elo/);
 	assert.match(page, /loaded\[getViewKey\(activeRankingView\)\] && !error/);
-	assert.match(page, /STATISTICS_REFRESH_INTERVAL_MS = 15_000/);
+	assert.match(page, /STATISTICS_REFRESH_INTERVAL_MS = 60_000/);
 	assert.doesNotMatch(page.match(/<AppShell[\s\S]*?<PageContainer[^>]*>/)?.[0] ?? "", /ranking-enter/);
 });

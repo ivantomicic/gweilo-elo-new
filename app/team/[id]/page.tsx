@@ -4,15 +4,11 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { AppShell } from "@/components/app-shell";
-import { Box } from "@/components/ui/box";
-import { SurfaceCard } from "@/components/ui/surface-card";
-import { Stack } from "@/components/ui/stack";
 import { StateBlock } from "@/components/ui/state-block";
 import { PageLoading } from "@/components/ui/loading";
-import { TeamNameCard } from "@/components/ui/team-name-card";
+import { ProfileHeader, RecordStrip } from "@/components/player/profile-header";
 import { PerformanceTrend } from "@/components/player/performance-trend";
 import { useAuth } from "@/lib/auth/useAuth";
-import { formatElo } from "@/lib/elo/format";
 import { t } from "@/lib/i18n";
 
 type TeamData = {
@@ -88,7 +84,7 @@ function TeamPageContent() {
 	}, [accessToken, teamId]);
 
 	return (
-		<AppShell title={teamData?.display_name ?? t.statistics.table.team}>
+		<AppShell title={teamData?.display_name ?? t.statistics.table.team} showHeader={false} contentPadding={false} insetClassName="player-profile-native-shell" bodyClassName="player-profile-native-content">
 			{loading ? (
 				<PageLoading label={t.teamPage.loading} />
 			) : error || !teamData ? (
@@ -98,88 +94,20 @@ function TeamPageContent() {
 					title={error || t.teamPage.error.notFound}
 				/>
 			) : (
-				<>
-							<SurfaceCard>
-								<Stack direction="column" spacing={5}>
-									<Stack direction="column" spacing={2}>
-										<p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">
-											{t.teamPage.stats.overview}
-										</p>
-										<TeamNameCard
-											player1={{
-												id: teamData.player1.id,
-												name: teamData.player1.display_name,
-												avatar: teamData.player1.avatar,
-											}}
-											player2={{
-												id: teamData.player2.id,
-												name: teamData.player2.display_name,
-												avatar: teamData.player2.avatar,
-											}}
-											size="lg"
-										/>
-									</Stack>
-
-									<div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-										<Box className="rounded-2xl border border-border/50 bg-background/60 p-4">
-											<p className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium">
-												{t.statistics.table.elo}
-											</p>
-											<p className="mt-2 text-2xl font-bold font-heading">
-												{formatElo(teamData.elo, true)}
-											</p>
-										</Box>
-										<Box className="rounded-2xl border border-border/50 bg-background/60 p-4">
-											<p className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium">
-												{t.statistics.table.matches}
-											</p>
-											<p className="mt-2 text-2xl font-bold font-heading">
-												{teamData.matches_played}
-											</p>
-										</Box>
-										<Box className="rounded-2xl border border-border/50 bg-background/60 p-4">
-											<p className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium">
-												{t.statistics.table.wins}
-											</p>
-											<p className="mt-2 text-2xl font-bold font-heading text-emerald-500">
-												{teamData.wins}
-											</p>
-										</Box>
-										<Box className="rounded-2xl border border-border/50 bg-background/60 p-4">
-											<p className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium">
-												{t.statistics.table.losses}
-											</p>
-											<p className="mt-2 text-2xl font-bold font-heading text-red-500">
-												{teamData.losses}
-											</p>
-										</Box>
-										<Box className="rounded-2xl border border-border/50 bg-background/60 p-4">
-											<p className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium">
-												{t.statistics.table.draws}
-											</p>
-											<p className="mt-2 text-2xl font-bold font-heading text-muted-foreground">
-												{teamData.draws}
-											</p>
-										</Box>
-										<Box className="rounded-2xl border border-border/50 bg-background/60 p-4">
-											<p className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium">
-												{t.teamPage.stats.sets}
-											</p>
-											<p className="mt-2 text-2xl font-bold font-heading">
-												{teamData.sets_won}/{teamData.sets_lost}
-											</p>
-										</Box>
-									</div>
-								</Stack>
-							</SurfaceCard>
-
-							<PerformanceTrend
-								primaryPlayerName={teamData.display_name}
-								historyUrl={`/api/team/${teamId}/elo-history`}
-								primaryCacheKey={`team_elo_history_${teamId}`}
-								emptyStateLabel={t.teamPage.notEnoughData}
+				<main className="player-profile-native mx-auto flex w-full max-w-[848px] flex-col gap-7 px-5 pb-11">
+					<ProfileHeader player={teamData.player1} partner={teamData.player2} stats={null} currentElo={teamData.elo} />
+					<RecordStrip stats={teamData} />
+					<dl className="flex justify-around text-center">
+						<div><dt>{t.statistics.table.matches}</dt><dd className="text-2xl font-bold">{teamData.matches_played}</dd></div>
+						<div><dt>{t.teamPage.stats.sets}</dt><dd className="text-2xl font-bold">{teamData.sets_won}/{teamData.sets_lost}</dd></div>
+					</dl>
+					<PerformanceTrend
+						primaryPlayerName={teamData.display_name}
+						historyUrl={`/api/team/${teamId}/elo-history`}
+						primaryCacheKey={`team_elo_history_${teamId}`}
+						emptyStateLabel={t.teamPage.notEnoughData}
 							/>
-				</>
+				</main>
 			)}
 		</AppShell>
 	);

@@ -67,9 +67,10 @@ export function MobileNav() {
 	const pathname = usePathname();
 	const router = useRouter();
 	const { isAuthenticated, user, role } = useAuth();
-	const { activeSession, loading: loadingActiveSession } = useActiveSession();
+	const { activeSession, loading: loadingActiveSession, error: activeSessionError } = useActiveSession();
 	const [isMoreOpen, setIsMoreOpen] = useState(false);
 	const [isLoggingOut, setIsLoggingOut] = useState(false);
+	const morePanelRef = useRef<HTMLDivElement>(null);
 	const moreButtonRef = useRef<HTMLButtonElement>(null);
 	const shouldReduceMotion = useReducedMotion();
 	const isAdmin = role === "admin";
@@ -117,6 +118,18 @@ export function MobileNav() {
 	useEffect(() => {
 		if (!isMoreOpen) return;
 
+		morePanelRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key !== "Escape") return;
+			event.preventDefault();
+			setIsMoreOpen(false);
+			moreButtonRef.current?.focus();
+		};
+		const onFocus = (event: FocusEvent) => {
+			if (!morePanelRef.current?.contains(event.target as Node) && event.target !== moreButtonRef.current) {
+				setIsMoreOpen(false);
+			}
+		};
 		const handleClickOutside = (event: MouseEvent) => {
 			if (
 				moreButtonRef.current &&
@@ -128,8 +141,13 @@ export function MobileNav() {
 		};
 
 		document.addEventListener("mousedown", handleClickOutside);
-		return () =>
+		document.addEventListener("keydown", onKeyDown);
+		document.addEventListener("focusin", onFocus);
+		return () => {
 			document.removeEventListener("mousedown", handleClickOutside);
+			document.removeEventListener("keydown", onKeyDown);
+			document.removeEventListener("focusin", onFocus);
+		};
 	}, [isMoreOpen]);
 
 	// Close popup when route changes
@@ -155,7 +173,7 @@ export function MobileNav() {
 	const sessionAccessory = getSessionAccessory({
 		isAuthenticated,
 		role,
-		loading: loadingActiveSession,
+		loading: loadingActiveSession || Boolean(activeSessionError),
 		pathname,
 		activeSession,
 	});
@@ -165,7 +183,7 @@ export function MobileNav() {
 		pathname === settingsItem.url ||
 		pathname.startsWith("/admin") ||
 		pathname.startsWith("/calculator");
-	const isPlayerProfileRoute = pathname.startsWith("/player/");
+	const isProfileRoute = pathname.startsWith("/player/") || pathname.startsWith("/team/");
 
 	return (
 		<>
@@ -189,10 +207,97 @@ export function MobileNav() {
 				className="mobile-nav fixed left-0 z-50 flex w-full justify-center px-4 md:hidden"
 			>
 				<div className="relative w-full max-w-[450px]">
+
+
+					{/* Main nav bar */}
+					<div className="mobile-nav__bar">
+						{mainNavItems.map((item) => {
+							const isActive =
+								pathname === item.url ||
+								(item.url === "/statistics" && isProfileRoute);
+							return (
+								<Link
+									key={item.url}
+									href={item.url}
+									onClick={triggerNavHaptic}
+									data-active={isActive}
+									aria-current={isActive ? "page" : undefined}
+									className="mobile-nav__item"
+								>
+									{isActive && (
+										<motion.div
+											layoutId={
+												shouldReduceMotion
+													? undefined
+													: "activeNavIndicator"
+											}
+											className="mobile-nav__selection"
+											transition={{
+												type: "spring",
+												stiffness: 380,
+												damping: 30,
+											}}
+										/>
+									)}
+									<Icon
+										icon={item.icon}
+										className="mobile-nav__icon size-6"
+									/>
+									<span className="mobile-nav__label">
+										{t.nav[item.titleKey]}
+									</span>
+								</Link>
+							);
+						})}
+
+						{/* More button */}
+						<button
+							ref={moreButtonRef}
+							type="button"
+							onClick={handleMoreToggle}
+							aria-label={t.nav.moreMenuLabel}
+							aria-expanded={isMoreOpen}
+							aria-controls={isMoreOpen ? "mobile-more-panel" : undefined}
+							data-active={hasActiveInMore || isMoreOpen}
+							className="mobile-nav__item"
+						>
+							{(hasActiveInMore || isMoreOpen) && (
+								<motion.div
+									layoutId={
+										shouldReduceMotion
+											? undefined
+											: "activeNavIndicator"
+									}
+									className="mobile-nav__selection"
+									transition={{
+										type: "spring",
+										stiffness: 380,
+										damping: 30,
+									}}
+								/>
+							)}
+							<Avatar
+								className="mobile-nav__avatar size-6 border border-white/20"
+							>
+								<AvatarImage
+									src={userAvatar || undefined}
+									alt={userName}
+								/>
+								<AvatarFallback className="bg-muted text-[10px] font-semibold">
+									{userName.charAt(0).toUpperCase()}
+								</AvatarFallback>
+							</Avatar>
+							<span className="mobile-nav__label">
+								{t.nav.more}
+							</span>
+						</button>
+					</div>
 					{/* More popup */}
 					<AnimatePresence>
 						{isMoreOpen && (
 							<motion.div
+								ref={morePanelRef}
+								id="mobile-more-panel"
 								data-more-popup
 								initial={
 									shouldReduceMotion
@@ -302,89 +407,6 @@ export function MobileNav() {
 							</motion.div>
 						)}
 					</AnimatePresence>
-
-					{/* Main nav bar */}
-					<div className="mobile-nav__bar">
-						{mainNavItems.map((item) => {
-							const isActive =
-								pathname === item.url ||
-								(item.url === "/statistics" && isPlayerProfileRoute);
-							return (
-								<Link
-									key={item.url}
-									href={item.url}
-									onClick={triggerNavHaptic}
-									data-active={isActive}
-									aria-current={isActive ? "page" : undefined}
-									className="mobile-nav__item"
-								>
-									{isActive && (
-										<motion.div
-											layoutId={
-												shouldReduceMotion
-													? undefined
-													: "activeNavIndicator"
-											}
-											className="mobile-nav__selection"
-											transition={{
-												type: "spring",
-												stiffness: 380,
-												damping: 30,
-											}}
-										/>
-									)}
-									<Icon
-										icon={item.icon}
-										className="mobile-nav__icon size-6"
-									/>
-									<span className="mobile-nav__label">
-										{t.nav[item.titleKey]}
-									</span>
-								</Link>
-							);
-						})}
-
-						{/* More button */}
-						<button
-							ref={moreButtonRef}
-							type="button"
-							onClick={handleMoreToggle}
-							aria-label={t.nav.moreMenuLabel}
-							aria-expanded={isMoreOpen}
-							data-active={hasActiveInMore || isMoreOpen}
-							className="mobile-nav__item"
-						>
-							{(hasActiveInMore || isMoreOpen) && (
-								<motion.div
-									layoutId={
-										shouldReduceMotion
-											? undefined
-											: "activeNavIndicator"
-									}
-									className="mobile-nav__selection"
-									transition={{
-										type: "spring",
-										stiffness: 380,
-										damping: 30,
-									}}
-								/>
-							)}
-							<Avatar
-								className="mobile-nav__avatar size-6 border border-white/20"
-							>
-								<AvatarImage
-									src={userAvatar || undefined}
-									alt={userName}
-								/>
-								<AvatarFallback className="bg-muted text-[10px] font-semibold">
-									{userName.charAt(0).toUpperCase()}
-								</AvatarFallback>
-							</Avatar>
-							<span className="mobile-nav__label">
-								{t.nav.more}
-							</span>
-						</button>
-					</div>
 				</div>
 			</motion.nav>
 		</>

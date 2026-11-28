@@ -61,7 +61,7 @@ test("the entrance settles only after loading and never rearms on refreshed data
 	assert.doesNotMatch(lifecycle, /setSkipEntrance\(false\)/);
 	assert.match(lifecycle, /window\.clearTimeout\(timer\)/);
 	assert.match(home, /<HomeContent\s+data=\{data\}/);
-	assert.match(home, /HOME_REFRESH_INTERVAL_MS = 15_000/);
+	assert.match(home, /HOME_REFRESH_INTERVAL_MS = 60_000/);
 });
 
 test("podium and personal Elo reuse the same rolling numbers and settled-state opt-out", () => {

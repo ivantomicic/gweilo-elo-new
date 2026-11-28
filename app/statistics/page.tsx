@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchClientResource, CLIENT_DATA_CHANGED_EVENT } from "@/lib/client/resources";
+
 import { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -109,7 +111,7 @@ const EMPTY_LOADED: StatisticsLoaded = {
 
 const STATISTICS_CACHE_VERSION = 7;
 const STATISTICS_CACHE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
-const STATISTICS_REFRESH_INTERVAL_MS = 15_000;
+const STATISTICS_REFRESH_INTERVAL_MS = 60_000;
 const STATISTICS_VIEWS: StatisticsRankingView[] = [
 	"singles",
 	"doubles_player",
@@ -642,30 +644,10 @@ function StatisticsPageContent() {
 					? "doubles_player"
 					: "doubles_team";
 
-			// Fetch statistics from API route with view parameter
-			const response = await fetch(
-				`/api/statistics?view=${encodeURIComponent(apiView)}`,
-				{
-					cache: "no-store",
-					headers: {
-						Authorization: `Bearer ${accessToken}`,
-					},
-				}
+			const data = await fetchClientResource<StatisticsData>(
+				userId!, `/api/statistics?view=${encodeURIComponent(apiView)}`,
+				{ force: options?.force && options?.showLoading !== false },
 			);
-
-			if (!response.ok) {
-				if (response.status === 401) {
-					setError(t.statistics.error.unauthorized);
-				} else {
-					const errorData = await response.json();
-					setError(
-						errorData.error || t.statistics.error.fetchFailed
-					);
-				}
-				return;
-			}
-
-			const data = await response.json();
 			const currentStatistics = statisticsRef.current;
 			const nextStatistics = {
 				...currentStatistics,
@@ -783,6 +765,7 @@ function StatisticsPageContent() {
 		};
 
 		window.addEventListener("focus", refreshIfVisible);
+		window.addEventListener(CLIENT_DATA_CHANGED_EVENT, refreshIfVisible);
 		window.addEventListener("pageshow", refreshIfVisible);
 		document.addEventListener("visibilitychange", refreshIfVisible);
 		const intervalId = window.setInterval(
@@ -793,6 +776,7 @@ function StatisticsPageContent() {
 		return () => {
 			window.clearInterval(intervalId);
 			window.removeEventListener("focus", refreshIfVisible);
+			window.removeEventListener(CLIENT_DATA_CHANGED_EVENT, refreshIfVisible);
 			window.removeEventListener("pageshow", refreshIfVisible);
 			document.removeEventListener("visibilitychange", refreshIfVisible);
 		};

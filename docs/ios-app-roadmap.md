@@ -16,7 +16,7 @@ scope, architecture, progress, or external setup requirements change.
 ## Current status
 
 The web application and Supabase database contain the product rules and data.
-The native SwiftUI app exists in `ios/`, builds for both simulator and physical
+The native SwiftUI app exists in `ios/Gweilo/`, builds for both simulator and physical
 iPhone SDKs, securely restores and refreshes Supabase logins, and reads live
 Home, Sessions, Rankings, and session-detail data. An active round can now be
 scored and submitted from iOS through the production atomic backend at

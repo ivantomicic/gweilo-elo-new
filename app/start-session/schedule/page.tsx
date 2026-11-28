@@ -1,16 +1,28 @@
 "use client";
 
+import {
+	authenticatedFetch,
+	AuthSessionUnavailableError,
+} from "@/lib/auth/authenticated-fetch";
+
 import { useState, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useWebHaptics } from "web-haptics/react";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { SessionCreationGuard } from "@/components/auth/session-creation-guard";
+import {
+	phaseHeader,
+	SchedulePhaseHeader,
+} from "./_components/schedule-phase-header";
 import { SessionCreationShell } from "@/components/sessions/session-creation-shell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loading } from "@/components/ui/loading";
 import { RoundCard } from "./_components/round-card";
+import { FirstRoundEditor } from "./_components/first-round-editor";
+import { swapFirstRoundPlayers } from "@/lib/sessions/first-round";
 import { supabase } from "@/lib/supabase/client";
 import { createClientUuid } from "@/lib/sessions/client-uuid";
+import { buildSessionCreationRequest } from "@/lib/sessions/request";
 import {
 	generateSchedule,
 	type FourPlayerFormat,
@@ -514,9 +526,16 @@ const buildRandomizedSchedule = (
 	const maxAttempts = 10;
 	let finalRounds: Round[] = [];
 	let finalShuffledPlayers = selectedPlayers;
+	const shuffleOpeningPlayers = () =>
+		playerCount === 6
+			? [0, 1, 2].sort(() => Math.random() - 0.5).flatMap((team) => {
+					const pair = selectedPlayers.slice(team * 2, team * 2 + 2);
+					return Math.random() < 0.5 ? pair : pair.reverse();
+				})
+			: shufflePlayers(selectedPlayers);
 
 	while (attempts < maxAttempts) {
-		const shuffled = shufflePlayers(selectedPlayers);
+		const shuffled = shuffleOpeningPlayers();
 		const newRounds = generateSchedule(shuffled);
 
 		if (playerCount === 6) {
@@ -558,7 +577,7 @@ const buildRandomizedSchedule = (
 	}
 
 	if (finalRounds.length === 0) {
-		const shuffled = shufflePlayers(selectedPlayers);
+		const shuffled = shuffleOpeningPlayers();
 		const newRounds = generateSchedule(shuffled);
 
 		if (playerCount === 4) {
@@ -579,7 +598,7 @@ const buildRandomizedSchedule = (
 	}
 
 	return {
-		shuffledPlayers: finalShuffledPlayers,
+		shuffledPlayers: playerCount === 6 ? selectedPlayers : finalShuffledPlayers,
 		rounds: finalRounds,
 		isManuallyManagingRounds: playerCount === 4 || playerCount === 6,
 	};
@@ -692,7 +711,7 @@ function SchedulePageContent() {
 					return;
 				}
 
-				const response = await fetch("/api/sessions/6-player-round5-team", {
+				const response = await authenticatedFetch("/api/sessions/6-player-round5-team", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
@@ -822,8 +841,13 @@ function SchedulePageContent() {
 
 	const [isShuffling, setIsShuffling] = useState(false);
 	const [scheduleKey, setScheduleKey] = useState(0);
+	const [isEditingFirstRound, setIsEditingFirstRound] = useState(false);
+	const [scheduleError, setScheduleError] = useState<string | null>(null);
+	const [isStartingSession, setIsStartingSession] = useState(false);
 
 	const handleRandomize = () => {
+		if (isEditingFirstRound || isStartingSession || isShuffling) return;
+		setScheduleError(null);
 		void trigger();
 		setIsShuffling(true);
 		const randomizedSchedule = buildRandomizedSchedule(
@@ -844,49 +868,58 @@ function SchedulePageContent() {
 		window.setTimeout(() => setIsShuffling(false), 240);
 	};
 
-	const [isStartingSession, setIsStartingSession] = useState(false);
+	const handleSwapFirstRound = (sourceId: string, targetId: string) => {
+		if (isStartingSession || isShuffling) return;
+		try {
+			const updated = swapFirstRoundPlayers(
+				rounds, selectedPlayers, sourceId, targetId,
+			);
+			setIsManuallyManagingRounds(true);
+			setRounds(updated);
+			setScheduleError(null);
+			void trigger();
+		} catch (error) {
+			setScheduleError(
+				error instanceof Error ? error.message : "Ova zamena nije moguća.",
+			);
+		}
+	};
 
 	const handleStartSession = async () => {
-		if (isStartingSession) return;
+		if (isStartingSession || isEditingFirstRound || isShuffling) return;
 		void trigger();
 
 		try {
 			setIsStartingSession(true);
-
-			// Get current session token
-			const {
-				data: { session },
-			} = await supabase.auth.getSession();
-
-			if (!session) {
-				console.error("Not authenticated");
-				return;
-			}
+			setScheduleError(null);
 
 			// Call API to create session
-			const response = await fetch("/api/sessions", {
+			const response = await authenticatedFetch("/api/sessions", {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
-					Authorization: `Bearer ${session.access_token}`,
 					"Idempotency-Key": creationKey.current,
 				},
-				body: JSON.stringify({
+				body: JSON.stringify(buildSessionCreationRequest({
 					playerCount,
 					players: shuffledPlayers,
 					rounds: rounds,
 					fourPlayerFormat,
 					sixPlayerFormat,
-				}),
+				})),
 			});
 
 			if (!response.ok) {
-				const data = await response.json();
-				if (response.status === 409 && data.activeSessionId) {
+				const data = await response.json().catch(() => null);
+				if (response.status === 409 && data?.activeSessionId) {
 					router.replace(`/session/${data.activeSessionId}`);
 					return;
 				}
-				console.error("Failed to create session:", data.error);
+				setScheduleError(
+					typeof data?.error === "string"
+						? data.error
+						: "Nije moguće pokrenuti termin. Pokušaj ponovo.",
+				);
 				return;
 			}
 
@@ -896,6 +929,11 @@ function SchedulePageContent() {
 			router.push(`/session/${data.sessionId}`);
 		} catch (error) {
 			console.error("Error starting session:", error);
+			setScheduleError(
+				error instanceof AuthSessionUnavailableError
+					? "Prijava je istekla. Prijavi se ponovo da pokreneš termin."
+					: "Nije moguće pokrenuti termin. Proveri vezu i pokušaj ponovo.",
+			);
 		} finally {
 			setIsStartingSession(false);
 		}
@@ -917,6 +955,7 @@ function SchedulePageContent() {
 	) {
 		return (
 			<SessionCreationShell
+				appearance="native"
 				title="Raspored"
 				leadingAction={{
 					label: "Nazad",
@@ -934,10 +973,12 @@ function SchedulePageContent() {
 
 	return (
 		<SessionCreationShell
+			appearance="native"
 			title="Raspored"
 			leadingAction={{
 				label: "Nazad",
 				icon: "solar:alt-arrow-left-linear",
+				disabled: isEditingFirstRound || isStartingSession,
 				onClick: () => {
 					void trigger();
 					router.push(playersHref);
@@ -953,20 +994,26 @@ function SchedulePageContent() {
 					"transition-transform duration-200 ease-ds-out motion-reduce:transition-none " +
 					(isShuffling ? "rotate-180" : "rotate-0"),
 				onClick: handleRandomize,
-				disabled: isShuffling,
+				disabled: isShuffling || isEditingFirstRound || isStartingSession,
 			}}
 			footerLabel="Pokreni termin"
 			onFooterAction={handleStartSession}
-			footerDisabled={isStartingSession}
+			footerDisabled={isStartingSession || isEditingFirstRound || isShuffling}
 			footerLoading={isStartingSession}
 			footerLoadingLabel="Kreiram termin…"
+			contentClassName={isEditingFirstRound ? "overflow-y-hidden" : undefined}
 		>
 			<div className="space-y-6">
+				{scheduleError && (
+					<p role="alert" className="text-center text-ios-caption text-[rgb(var(--ds-native-amber))]">
+						{scheduleError}
+					</p>
+				)}
 				{playerCount === 6 && sixPlayerFormat === "mixed" && (
 					<ScheduleTeamReview players={selectedPlayers} />
 				)}
 
-				<div>
+				<div className="space-y-6">
 					{rounds.map((round) => {
 						const phase = phaseHeader(
 							playerCount,
@@ -975,67 +1022,48 @@ function SchedulePageContent() {
 						);
 
 						return (
-							<div key={round.id}>
+							<div
+								key={round.id}
+								className={
+									isEditingFirstRound && round.roundNumber !== 1
+										? "pointer-events-none opacity-30 transition-opacity duration-150"
+										: "transition-opacity duration-150"
+								}
+								inert={isEditingFirstRound && round.roundNumber !== 1}
+								aria-hidden={isEditingFirstRound && round.roundNumber !== 1 ? true : undefined}
+							>
 								{phase && <SchedulePhaseHeader {...phase} />}
-								<RoundCard
-									roundNumber={round.roundNumber}
-									matches={round.matches}
-									restingPlayers={round.restingPlayers}
-									isDynamic={round.isDynamic}
-									dynamicNote={round.dynamicNote}
-									shuffleKey={scheduleKey}
-								/>
+								{round.roundNumber === 1 ? (
+									<FirstRoundEditor
+										round={round}
+										players={selectedPlayers}
+										forbiddenPairs={
+											playerCount === 6 && sixPlayerFormat === "mixed"
+												? [0, 2, 4].map((index) =>
+														selectedPlayers.slice(index, index + 2).map((player) => player.id),
+													)
+												: []
+										}
+										disabled={isStartingSession || isShuffling}
+										onSwap={handleSwapFirstRound}
+										onDraggingChange={setIsEditingFirstRound}
+									/>
+								) : (
+									<RoundCard
+										roundNumber={round.roundNumber}
+										matches={round.matches}
+										restingPlayers={round.restingPlayers}
+										isDynamic={round.isDynamic}
+										dynamicNote={round.dynamicNote}
+										shuffleKey={scheduleKey}
+									/>
+								)}
 							</div>
 						);
 					})}
 				</div>
 			</div>
 		</SessionCreationShell>
-	);
-}
-
-function phaseHeader(
-	playerCount: number,
-	format: FourPlayerFormat | SixPlayerFormat,
-	roundNumber: number,
-): { title: string; detail?: string } | null {
-	if (playerCount === 6 && format === "mixed" && roundNumber === 5) {
-		return { title: "ZAVRŠNICA" };
-	}
-	if (
-		format === "singles" &&
-		((roundNumber === 1 && (playerCount === 4 || playerCount === 6)) ||
-			(roundNumber === 4 && playerCount === 4) ||
-			(roundNumber === 6 && playerCount === 6))
-	) {
-		return {
-			title: roundNumber === 1 ? "PRVI DEO" : "DRUGI DEO",
-		};
-	}
-	if (playerCount === 4 && format === "mixed" && roundNumber === 1) {
-		return { title: "SINGLOVI", detail: "svako igra protiv svakoga" };
-	}
-	if (playerCount === 4 && format === "mixed" && roundNumber === 4) {
-		return { title: "DUBLOVI", detail: "svako igra sa svakim partnerom" };
-	}
-	return null;
-}
-
-function SchedulePhaseHeader({ title, detail }: { title: string; detail?: string }) {
-	return (
-		<div className="flex items-baseline justify-center gap-2 pb-1.5 pt-[18px]">
-			<p className="text-ios-caption2 font-black tracking-[0.12em] text-[rgb(var(--ds-native-lime))]">
-				{title}
-			</p>
-			{detail && (
-				<>
-					<span aria-hidden="true" className="text-white/25">·</span>
-					<p className="text-ios-caption2 text-[rgb(var(--ds-native-muted))]">
-						{detail}
-					</p>
-				</>
-			)}
-		</div>
 	);
 }
 
@@ -1064,7 +1092,11 @@ function ScheduleTeamReview({ players }: { players: Player[] }) {
 									key={player.id}
 									className="size-[30px] border-2 border-[rgb(var(--ds-native-background))]"
 								>
-									<AvatarImage src={player.avatar ?? undefined} alt="" />
+									<AvatarImage
+										src={player.avatar ?? undefined}
+										fallbackSeed={player.name}
+										alt=""
+									/>
 									<AvatarFallback className="bg-ds-surface-raised text-ios-label-10 font-semibold">
 										{player.name.charAt(0).toUpperCase()}
 									</AvatarFallback>

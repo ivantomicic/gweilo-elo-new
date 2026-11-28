@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Box } from "@/components/ui/box";
 import { Stack } from "@/components/ui/stack";
 import { Input } from "@/components/ui/input";
@@ -261,6 +261,9 @@ function AdminActivityPageContent() {
 	});
 
 	const pageSize = 50;
+	const fallbackNames = useRef(new Map<string, string>());
+	const directory = useMemo(() => new Map(users.filter(user => user.kind === "user")
+		.map(user => [user.id, user])), [users]);
 
 	// Fetch available users (for filter dropdown)
 	useEffect(() => {
@@ -299,7 +302,7 @@ function AdminActivityPageContent() {
 				}
 
 				// Fetch user details from admin API
-				const usersResponse = await fetch("/api/admin/users", {
+				const usersResponse = await fetch("/api/admin/activity-identities", {
 					headers: {
 						Authorization: `Bearer ${session.access_token}`,
 					},
@@ -367,6 +370,7 @@ function AdminActivityPageContent() {
 			return;
 		}
 
+		let cancelled = false;
 		const fetchEvents = async () => {
 			try {
 				setLoading(true);
@@ -453,6 +457,7 @@ function AdminActivityPageContent() {
 				}
 
 				const { data, error, count } = await query;
+				if (cancelled) return;
 
 					if (error) {
 						console.error("Error fetching events:", error);
@@ -473,7 +478,6 @@ function AdminActivityPageContent() {
 					count,
 				);
 
-					setEvents(data || []);
 					setTotalCount(count || 0);
 
 					const sessionIds = [
@@ -493,6 +497,7 @@ function AdminActivityPageContent() {
 								.select("id, created_at")
 								.in("id", sessionIds);
 
+						if (cancelled) return;
 						if (sessionsError) {
 							console.error(
 								"Error fetching session labels:",
@@ -521,135 +526,29 @@ function AdminActivityPageContent() {
 						setSessionLabelMap({});
 					}
 
-					// Fetch user data and player data for events
-					if (data && data.length > 0) {
-					const userIds = [
-						...new Set(data.map((e) => e.user_id).filter(Boolean)),
-					] as string[];
-
-					// Extract player IDs from player_viewed events
-					const playerIds = [
-						...new Set(
-							data
-								.filter(
-									(e) =>
-										e.event_name === "player_viewed" &&
-										e.page,
-								)
-								.map((e) => {
-									const match = e.page?.match(
-										/^\/player\/([a-f0-9-]+)$/i,
-									);
-									return match ? match[1] : null;
-								})
-								.filter(Boolean),
-						),
-					] as string[];
-
-					// Fetch users (for event user_id)
-					if (userIds.length > 0) {
-						const usersResponse = await fetch("/api/admin/users", {
-							headers: {
-								Authorization: `Bearer ${session.access_token}`,
-							},
-						});
-
-						if (usersResponse.ok) {
-							const { users } = await usersResponse.json();
-							const userMap = new Map<string, UserOption>(
-								users.map((u: UserOption) => [u.id, u]),
-							);
-
-							setEvents((prev) =>
-								prev.map((event) => {
-									const mappedUser = event.user_id
-										? userMap.get(event.user_id)
-										: null;
-										return {
-											...event,
-											user: mappedUser
-												? {
-														email:
-															mappedUser.email || "",
-														name:
-															mappedUser.name ||
-															"Unknown",
-														avatar:
-															mappedUser.avatar ??
-															null,
-													}
-												: null,
-										};
-									}),
-							);
-						}
-					}
-
-					// Fetch player names (for player_viewed events)
-					if (playerIds.length > 0) {
-						// Fetch player data in parallel
-						const playerPromises = playerIds.map(
-							async (playerId) => {
-								try {
-									const playerResponse = await fetch(
-										`/api/player/${playerId}`,
-										{
-											headers: {
-												Authorization: `Bearer ${session.access_token}`,
-											},
-										},
-									);
-									if (playerResponse.ok) {
-										const playerData =
-											await playerResponse.json();
-										return {
-											id: playerId,
-											name:
-												playerData.display_name ||
-												"Unknown",
-										};
-									}
-									return { id: playerId, name: "Unknown" };
-								} catch (err) {
-									console.error(
-										`Error fetching player ${playerId}:`,
-										err,
-									);
-									return { id: playerId, name: "Unknown" };
-								}
-							},
-						);
-
-						const playerData = await Promise.all(playerPromises);
-						const playerMap = new Map(
-							playerData.map((p) => [p.id, p]),
-						);
-
-						// Update events with player names
-						setEvents((prev) =>
-							prev.map((event) => {
-								if (
-									event.event_name === "player_viewed" &&
-									event.page
-								) {
-									const match = event.page.match(
-										/^\/player\/([a-f0-9-]+)$/i,
-									);
-									const playerId = match ? match[1] : null;
-									const player = playerId
-										? playerMap.get(playerId)
-										: null;
-									return {
-										...event,
-										player: player || null,
-									};
-								}
-								return event;
-							}),
-						);
+				const rows = (data ?? []) as AnalyticsEvent[];
+				const viewedId = (event: AnalyticsEvent) => event.event_name === "player_viewed"
+					? event.page?.match(/^\/player\/([0-9a-f-]{36})$/i)?.[1] : undefined;
+				const missing = [...new Set(rows.map(viewedId).filter((id): id is string =>
+					Boolean(id && !directory.has(id) && !fallbackNames.current.has(id))))];
+				if (missing.length) {
+					const { data: profiles } = await supabase.from("profiles")
+						.select("id, display_name").in("id", missing);
+					if (cancelled) return;
+					for (const profile of profiles ?? []) {
+						fallbackNames.current.set(profile.id, profile.display_name || "Unknown");
 					}
 				}
+				setEvents(rows.map(event => {
+					const id = viewedId(event);
+					return {
+						...event,
+						user: event.user_id ? directory.get(event.user_id) ?? null : null,
+						player: id ? { id, name: directory.get(id)?.name ?? fallbackNames.current.get(id) ?? "Unknown" } : null,
+					};
+				}));
 				} catch (error) {
+					if (cancelled) return;
 					console.error("Error fetching events:", error);
 				console.error(
 					"Error stack:",
@@ -659,15 +558,17 @@ function AdminActivityPageContent() {
 					setTotalCount(0);
 					setSessionLabelMap({});
 				} finally {
-					setLoading(false);
+					if (!cancelled) setLoading(false);
 				}
 		};
 
-		fetchEvents();
+		void fetchEvents();
+		return () => { cancelled = true; };
 	}, [
+		directory,
 		page,
 		userFilterReady,
-		users.length,
+		users,
 		filters.selectedUserIds,
 		filters.eventName,
 		filters.dateFrom,

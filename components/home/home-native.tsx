@@ -23,7 +23,8 @@ import { useAuth } from "@/lib/auth/useAuth";
 import { renderMissionCopy } from "@/lib/rivalries/copy";
 import { getSerbianNameCase } from "@/lib/serbian-name-cases";
 import type { GeneratedMission, MissionSnapshot } from "@/lib/rivalries/types";
-import { supabase } from "@/lib/supabase/client";
+import { fetchClientResource, CLIENT_DATA_CHANGED_EVENT } from "@/lib/client/resources";
+import { toSessionCard, type SessionListSummary } from "@/lib/sessions/list-summary";
 import { readStaleCache, writeStaleCache } from "@/lib/client/stale-cache";
 import { cn } from "@/lib/utils";
 
@@ -75,8 +76,8 @@ const EMPTY_HOME_DATA: HomeData = {
 	recentSessions: [],
 };
 
-const HOME_REFRESH_INTERVAL_MS = 15_000;
-const HOME_CACHE_VERSION = 1;
+const HOME_REFRESH_INTERVAL_MS = 60_000;
+const HOME_CACHE_VERSION = 2;
 const HOME_CACHE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 function getHomeCacheKey(userId: string) {
@@ -204,100 +205,11 @@ function makeTrend(player: HomePlayer, history: EloHistoryPoint[]): HomeTrend {
 	};
 }
 
-async function fetchRecentSessions(): Promise<SessionCardSession[]> {
-	const { data: sessionRows, error: sessionsError } = await supabase
-		.from("sessions")
-		.select(
-			"id, player_count, created_at, status, best_player_id, best_player_display_name, best_player_delta, worst_player_id, worst_player_display_name, worst_player_delta",
-		)
-		.eq("status", "completed")
-		.order("created_at", { ascending: false })
-		.limit(3);
-
-	if (sessionsError) throw sessionsError;
-	if (!sessionRows?.length) return [];
-
-	const sessionIds = sessionRows.map((row) => row.id);
-	const performerIds = Array.from(
-		new Set(
-			sessionRows
-				.flatMap((row) => [row.best_player_id, row.worst_player_id])
-				.filter((id): id is string => Boolean(id)),
-		),
+async function fetchRecentSessions(userId: string, force = false): Promise<SessionCardSession[]> {
+	const body = await fetchClientResource<{ sessions: SessionListSummary[] }>(
+		userId, "/api/sessions?limit=3&status=completed", { force },
 	);
-	const [matchesResult, profilesResult] = await Promise.all([
-		supabase
-			.from("session_matches")
-			.select("session_id, match_type")
-			.in("session_id", sessionIds),
-		performerIds.length > 0
-			? supabase
-					.from("profiles")
-					.select("id, display_name, avatar_url")
-					.in("id", performerIds)
-			: Promise.resolve({ data: [], error: null }),
-	]);
-
-	const counts = new Map<string, { singles: number; doubles: number }>();
-	for (const sessionId of sessionIds) {
-		counts.set(sessionId, { singles: 0, doubles: 0 });
-	}
-	for (const match of matchesResult.data ?? []) {
-		const count = counts.get(match.session_id);
-		if (!count) continue;
-		if (match.match_type === "singles") count.singles += 1;
-		if (match.match_type === "doubles") count.doubles += 1;
-	}
-
-	const profiles = new Map<
-		string,
-		{ name: string; avatar: string | null }
-	>();
-	for (const profile of profilesResult.data ?? []) {
-		profiles.set(profile.id, {
-			name: profile.display_name || "User",
-			avatar: profile.avatar_url || null,
-		});
-	}
-
-	return sessionRows.map((row) => {
-		const count = counts.get(row.id) ?? { singles: 0, doubles: 0 };
-		const bestProfile = row.best_player_id
-			? profiles.get(row.best_player_id)
-			: null;
-		const worstProfile = row.worst_player_id
-			? profiles.get(row.worst_player_id)
-			: null;
-
-		return {
-			id: row.id,
-			player_count: row.player_count,
-			created_at: row.created_at,
-			status: "completed" as const,
-			singles_match_count: count.singles,
-			doubles_match_count: count.doubles,
-			best_player:
-				row.best_player_display_name || row.best_player_id
-					? {
-							id: row.best_player_id,
-							name:
-								bestProfile?.name ?? row.best_player_display_name ?? null,
-							avatar: bestProfile?.avatar ?? null,
-							delta: row.best_player_delta ?? null,
-						}
-					: null,
-			worst_player:
-				row.worst_player_display_name || row.worst_player_id
-					? {
-							id: row.worst_player_id,
-							name:
-								worstProfile?.name ?? row.worst_player_display_name ?? null,
-							avatar: worstProfile?.avatar ?? null,
-							delta: row.worst_player_delta ?? null,
-						}
-					: null,
-		};
-	});
+	return body.sessions.map(toSessionCard);
 }
 
 function SectionHeading({ children, id, className }: { children: string; id?: string; className?: string }) {
@@ -525,8 +437,7 @@ function TopThree({ players, animateNumbers }: { players: HomePlayer[]; animateN
 	const ordered = placements.length === 3 ? [placements[1], placements[0], placements[2]] : placements;
 
 	return (
-		<section className="space-y-3" aria-labelledby="home-top-three-title">
-			<SectionHeading id="home-top-three-title" className="home-enter home-enter-podium">Vrh tabele</SectionHeading>
+		<section className="space-y-3" aria-label="Najbolji igrači">
 			{players.length === 0 ? (
 				<p className="text-ios-subheadline text-ds-button-muted">
 					Još nema kvalifikovanih igrača u singl statistici.
@@ -710,105 +621,74 @@ function CardCarousel({ children, labelledBy }: { children: React.ReactNode; lab
 }
 
 export function HomeNative() {
-	const { session, user } = useAuth();
-	const cachedHome = readCachedHome(user?.id);
+	const { user } = useAuth();
+	const userId = user?.id;
+	const cachedHome = useMemo(() => readCachedHome(userId), [userId]);
 	const [data, setData] = useState<HomeData>(() => cachedHome ?? EMPTY_HOME_DATA);
 	const dataRef = useRef(data);
 	const [loading, setLoading] = useState(() => !cachedHome);
 	const [error, setError] = useState<string | null>(null);
 	const requestSequence = useRef(0);
+	const inFlight = useRef<{ userId: string; promise: Promise<void> } | null>(null);
 
-	const loadHome = useCallback(
-		async ({ showLoading = false }: { showLoading?: boolean } = {}) => {
-			if (!session?.access_token || !user?.id) return;
-			const requestId = ++requestSequence.current;
-			if (showLoading) setLoading(true);
-
-			const headers = {
-				Authorization: `Bearer ${session.access_token}`,
-				"Cache-Control": "no-cache",
-			};
-			const [statisticsResult, historyResult, missionsResult, sessionsResult] =
-				await Promise.allSettled([
-					fetch(`/api/statistics?view=singles&ts=${Date.now()}`, {
-						headers,
-						cache: "no-store",
-					}).then(async (response) => {
-						if (!response.ok) throw new Error("Failed to fetch rankings");
-						const body = await response.json();
-						return (body.singles ?? []) as HomePlayer[];
-					}),
-					fetch(`/api/player/elo-history?ts=${Date.now()}`, {
-						headers,
-						cache: "no-store",
-					}).then(async (response) => {
-						if (!response.ok) throw new Error("Failed to fetch Elo history");
-						const body = await response.json();
-						return (body.data ?? []) as EloHistoryPoint[];
-					}),
-					fetch(`/api/missions?ts=${Date.now()}`, {
-						headers,
-						cache: "no-store",
-					}).then(async (response) => {
-						if (!response.ok) throw new Error("Failed to fetch missions");
-						const body = await response.json();
-						return (body.snapshot ?? null) as MissionSnapshot | null;
-					}),
-					fetchRecentSessions(),
-				]);
-
-			if (requestId !== requestSequence.current) return;
-			const coreFailed = statisticsResult.status === "rejected";
-			const previous = dataRef.current;
-			const nextData = {
-				players:
-					statisticsResult.status === "fulfilled"
-						? statisticsResult.value
-						: previous.players,
-				history:
-					historyResult.status === "fulfilled"
-						? historyResult.value
-						: previous.history,
-				missions:
-					missionsResult.status === "fulfilled"
-						? missionsResult.value
-						: previous.missions,
-				recentSessions:
-					sessionsResult.status === "fulfilled"
-						? sessionsResult.value
-						: previous.recentSessions,
-			};
-			dataRef.current = nextData;
-			setData(nextData);
-			writeStaleCache<HomeData>(getHomeCacheKey(user.id), nextData, {
-				version: HOME_CACHE_VERSION,
-			});
-			setError(coreFailed ? "Podaci trenutno nisu dostupni." : null);
-			setLoading(false);
-		},
-		[session?.access_token, user?.id],
-	);
+	const loadHome = useCallback(({ showLoading = false, force = false }: { showLoading?: boolean; force?: boolean } = {}) => {
+		if (!userId) return Promise.resolve();
+		if (inFlight.current?.userId === userId) return inFlight.current.promise;
+		const requestId = ++requestSequence.current;
+		if (showLoading && dataRef.current.players.length === 0) setLoading(true);
+		const isCurrent = () => requestId === requestSequence.current;
+		const publish = <K extends keyof HomeData>(key: K, value: HomeData[K]) => {
+			if (!isCurrent()) return;
+			const next = { ...dataRef.current, [key]: value };
+			dataRef.current = next;
+			setData(next);
+		};
+		const promise = Promise.allSettled([
+			fetchClientResource<{ singles?: HomePlayer[] }>(userId, "/api/statistics?view=singles", { force })
+				.then(body => { publish("players", body.singles ?? []); if (isCurrent()) setError(null); })
+				.catch(() => { if (isCurrent()) setError("Podaci trenutno nisu dostupni."); })
+				.finally(() => { if (isCurrent()) setLoading(false); }),
+			fetchClientResource<{ data?: EloHistoryPoint[] }>(userId, "/api/player/elo-history?view=home", { force })
+				.then(body => publish("history", body.data ?? [])),
+			fetchClientResource<{ snapshot?: MissionSnapshot | null }>(userId, "/api/missions", { maxAgeMs: 5 * 60_000, force })
+				.then(body => publish("missions", body.snapshot ?? null)),
+			fetchRecentSessions(userId, force).then(sessions => publish("recentSessions", sessions)),
+		]).then(() => {
+			if (isCurrent()) writeStaleCache<HomeData>(getHomeCacheKey(userId), dataRef.current, { version: HOME_CACHE_VERSION });
+		}).finally(() => {
+			if (inFlight.current?.promise === promise) inFlight.current = null;
+		});
+		inFlight.current = { userId, promise };
+		return promise;
+	}, [userId]);
 
 	useEffect(() => {
-		// Cached rankings are already useful UI. Keep them visible while fresh
-		// values replace them in the background instead of hiding the header badge.
-		void loadHome({ showLoading: dataRef.current.players.length === 0 });
+		requestSequence.current += 1;
+		inFlight.current = null;
+		dataRef.current = cachedHome ?? EMPTY_HOME_DATA;
+		setData(dataRef.current);
+		setLoading(!cachedHome);
+		setError(null);
+		if (!userId) return;
+		void loadHome({ showLoading: !cachedHome });
 		const refreshIfVisible = () => {
 			if (document.visibilityState === "visible") void loadHome();
 		};
+		const refreshChangedData = () => { inFlight.current = null; void loadHome({ force: true }); };
 		window.addEventListener("focus", refreshIfVisible);
 		window.addEventListener("pageshow", refreshIfVisible);
+		window.addEventListener(CLIENT_DATA_CHANGED_EVENT, refreshChangedData);
 		document.addEventListener("visibilitychange", refreshIfVisible);
 		const intervalId = window.setInterval(refreshIfVisible, HOME_REFRESH_INTERVAL_MS);
-
 		return () => {
 			requestSequence.current += 1;
 			window.clearInterval(intervalId);
 			window.removeEventListener("focus", refreshIfVisible);
 			window.removeEventListener("pageshow", refreshIfVisible);
+			window.removeEventListener(CLIENT_DATA_CHANGED_EVENT, refreshChangedData);
 			document.removeEventListener("visibilitychange", refreshIfVisible);
 		};
-	}, [loadHome]);
+	}, [cachedHome, loadHome, userId]);
 
 	const currentPlayerIndex = data.players.findIndex(
 		(player) => player.player_id === user?.id,
@@ -822,7 +702,7 @@ export function HomeNative() {
 			currentPlayerIndex={currentPlayerIndex}
 			loading={loading}
 			error={error}
-			onRetry={() => void loadHome({ showLoading: true })}
+			onRetry={() => void loadHome({ showLoading: true, force: true })}
 		/>
 	);
 }

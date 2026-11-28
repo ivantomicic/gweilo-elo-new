@@ -2,6 +2,8 @@
 
 "use client";
 
+import { authenticatedFetch } from "@/lib/auth/authenticated-fetch";
+
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AdminGuard } from "@/components/auth/admin-guard";
@@ -55,7 +57,7 @@ function ImportJsonPageContent() {
 				}
 
 				// Fetch players via admin API (admin-only endpoint)
-				const response = await fetch(
+				const response = await authenticatedFetch(
 					"/api/admin/users?excludeGuests=true",
 					{
 					headers: {
@@ -135,7 +137,7 @@ function ImportJsonPageContent() {
 				return;
 			}
 
-			const response = await fetch("/api/sessions/import-json", {
+			const response = await authenticatedFetch("/api/sessions/import-json", {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",

@@ -41,8 +41,9 @@ test("the session accessory uses the same anchor and dock height in every displa
 
 test("navigation remains outside route loading and animated content", () => {
 	const layout = readFileSync("app/layout.tsx", "utf8");
+	assert.match(layout, /<ClientShell>\s*\{children\}\s*<\/ClientShell>/);
 	assert.match(
-		layout,
+		readFileSync("app/client-shell.tsx", "utf8"),
 		/\{children\}\s*<MobileNav\s*\/>\s*<\/ActiveSessionProvider>/,
 	);
 	assert.doesNotMatch(layout, /MaintenanceGuard/);

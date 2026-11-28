@@ -11,7 +11,7 @@ import {
 	useState,
 	type ReactNode,
 } from "react";
-import { authenticatedFetch } from "@/lib/auth/authenticated-fetch";
+import { fetchClientResource, CLIENT_DATA_CHANGED_EVENT } from "@/lib/client/resources";
 import { useAuth } from "@/lib/auth/useAuth";
 
 export type ActiveSession = {
@@ -34,6 +34,7 @@ type ActiveSessionContextValue = {
 	refresh: (options?: {
 		showLoading?: boolean;
 		signal?: AbortSignal;
+		force?: boolean;
 	}) => Promise<void>;
 };
 
@@ -42,16 +43,17 @@ const ActiveSessionContext = createContext<ActiveSessionContextValue | null>(
 );
 
 export function ActiveSessionProvider({ children }: { children: ReactNode }) {
-	const { isAuthenticated } = useAuth();
+	const { isAuthenticated, user } = useAuth();
+	const userId = user?.id;
 	const [activeSession, setActiveSession] = useState<ActiveSession | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const latestRequestID = useRef(0);
 
 	const refresh = useCallback(
-		async (options?: { showLoading?: boolean; signal?: AbortSignal }) => {
+		async (options?: { showLoading?: boolean; signal?: AbortSignal; force?: boolean }) => {
 			const requestID = ++latestRequestID.current;
-			if (!isAuthenticated) {
+			if (!isAuthenticated || !userId) {
 				setActiveSession(null);
 				setLoading(false);
 				setError(null);
@@ -63,24 +65,14 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
 			}
 
 			try {
-				const response = await authenticatedFetch("/api/sessions/active", {
-					cache: "no-store",
-					signal: options?.signal,
-				});
-
-				if (!response.ok) {
-					throw new Error(
-						response.status === 401
-							? "Authentication could not be refreshed."
-							: "Could not check the active session.",
-					);
-				}
-
-				const body = (await response.json()) as {
-					session?: ActiveSession | null;
-				};
-				if (requestID !== latestRequestID.current) return;
-				setActiveSession(body.session ?? null);
+				const body = await fetchClientResource<{ session?: ActiveSession | null }>(
+					userId, "/api/sessions/active", {
+						maxAgeMs: ACTIVE_SESSION_REFRESH_INTERVAL_MS,
+						force: options?.force ?? true,
+					},
+				);
+				if (requestID !== latestRequestID.current || options?.signal?.aborted) return;
+				setActiveSession(previous => JSON.stringify(previous) === JSON.stringify(body.session ?? null) ? previous : body.session ?? null);
 				setError(null);
 			} catch (refreshError) {
 				if (
@@ -104,19 +96,21 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
 				}
 			}
 		},
-		[isAuthenticated],
+		[isAuthenticated, userId],
 	);
 
 	useEffect(() => {
 		const controller = new AbortController();
 		const refreshIfVisible = () => {
 			if (document.visibilityState === "visible") {
-				void refresh({ signal: controller.signal });
+				void refresh({ signal: controller.signal, force: false });
 			}
 		};
 
-		void refresh({ showLoading: true, signal: controller.signal });
+		void refresh({ showLoading: true, signal: controller.signal, force: false });
+		const refreshChangedData = () => { void refresh({ signal: controller.signal, force: true }); };
 		window.addEventListener("focus", refreshIfVisible);
+		window.addEventListener(CLIENT_DATA_CHANGED_EVENT, refreshChangedData);
 		document.addEventListener("visibilitychange", refreshIfVisible);
 		const intervalID = window.setInterval(
 			refreshIfVisible,
@@ -127,6 +121,7 @@ export function ActiveSessionProvider({ children }: { children: ReactNode }) {
 			controller.abort();
 			window.clearInterval(intervalID);
 			window.removeEventListener("focus", refreshIfVisible);
+			window.removeEventListener(CLIENT_DATA_CHANGED_EVENT, refreshChangedData);
 			document.removeEventListener("visibilitychange", refreshIfVisible);
 		};
 	}, [refresh]);

@@ -45,13 +45,13 @@ export function RoundCard({
 
 	return (
 		<article
-			className="border-b border-ds-button-hairline/[0.13] pb-[22px]"
+			className="relative pb-[22px] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-[22px] after:border-t after:border-ds-button-hairline/[0.055]"
 			aria-labelledby={`round-${roundNumber}-title`}
 		>
-			<header className="flex min-h-11 items-baseline justify-center gap-2 py-[11px]">
+			<header className="flex min-h-11 items-baseline justify-center gap-2 py-[11px] leading-[22px]">
 				<h2
 					id={`round-${roundNumber}-title`}
-					className="font-body text-ios-body font-bold"
+					className="font-body text-[17px] leading-[22px] font-bold"
 				>
 					Runda {roundNumber}
 				</h2>
@@ -61,23 +61,27 @@ export function RoundCard({
 				<span
 					className={
 						isDynamic
-							? "text-ios-caption2 font-bold text-[rgb(var(--ds-native-amber))]"
-							: "text-ios-caption2 font-bold tabular-nums text-[rgb(var(--ds-native-muted))]"
+							? "text-[11px] leading-[14px] font-bold text-[rgb(var(--ds-native-amber))]"
+							: "text-[11px] leading-[14px] font-bold tabular-nums text-[rgb(var(--ds-native-muted))]"
 					}
 				>
-					{isDynamic ? "zavisi od rezultata" : `${matches.length} ${matchCountLabel}`}
+					{isDynamic
+						? "zavisi od rezultata"
+						: `${matches.length} ${matchCountLabel}`}
 				</span>
 			</header>
 
 			{isDynamic ? (
 				<div className="mx-auto max-w-xs pb-3 text-center">
-					<p className="font-body text-ios-subheadline font-bold">{dynamicTitle}</p>
+					<p className="font-body text-ios-subheadline font-bold">
+						{dynamicTitle}
+					</p>
 					<p className="mt-1.5 text-ios-caption leading-5 text-[rgb(var(--ds-native-muted))]">
 						{dynamicDescription}
 					</p>
 				</div>
 			) : (
-				<div className="divide-y divide-ds-button-hairline/[0.13]">
+				<div className="divide-y divide-ds-button-hairline/[0.055]">
 					{matches.map((match, index) => (
 						<MatchRow
 							key={`${shuffleKey}-${roundNumber}-${index}`}
