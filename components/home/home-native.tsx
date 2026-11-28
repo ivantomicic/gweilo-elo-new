@@ -77,7 +77,7 @@ const EMPTY_HOME_DATA: HomeData = {
 };
 
 const HOME_REFRESH_INTERVAL_MS = 60_000;
-const HOME_CACHE_VERSION = 1;
+const HOME_CACHE_VERSION = 2;
 const HOME_CACHE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 function getHomeCacheKey(userId: string) {
@@ -648,7 +648,7 @@ export function HomeNative() {
 				.then(body => { publish("players", body.singles ?? []); if (isCurrent()) setError(null); })
 				.catch(() => { if (isCurrent()) setError("Podaci trenutno nisu dostupni."); })
 				.finally(() => { if (isCurrent()) setLoading(false); }),
-			fetchClientResource<{ data?: EloHistoryPoint[] }>(userId, "/api/player/elo-history", { force })
+			fetchClientResource<{ data?: EloHistoryPoint[] }>(userId, "/api/player/elo-history?view=home", { force })
 				.then(body => publish("history", body.data ?? [])),
 			fetchClientResource<{ snapshot?: MissionSnapshot | null }>(userId, "/api/missions", { maxAgeMs: 5 * 60_000, force })
 				.then(body => publish("missions", body.snapshot ?? null)),

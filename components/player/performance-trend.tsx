@@ -497,7 +497,7 @@ export function PerformanceTrend({
 										onClick={() => setFilter("all")}
 										className={`px-3 py-1 rounded-md text-xs font-medium transition-colors shrink-0 ${
 											filter === "all"
-												? "bg-primary text-primary-foreground"
+												? "bg-[rgb(var(--ds-native-lime))] text-black"
 												: "bg-secondary/50 text-muted-foreground hover:bg-secondary"
 										}`}
 									>
@@ -507,7 +507,7 @@ export function PerformanceTrend({
 										onClick={() => setFilter("last4")}
 										className={`px-3 py-1 rounded-md text-xs font-medium transition-colors shrink-0 ${
 											filter === "last4"
-												? "bg-primary text-primary-foreground"
+												? "bg-[rgb(var(--ds-native-lime))] text-black"
 												: "bg-secondary/50 text-muted-foreground hover:bg-secondary"
 										}`}
 									>
@@ -517,7 +517,7 @@ export function PerformanceTrend({
 										onClick={() => setFilter("last2")}
 										className={`px-3 py-1 rounded-md text-xs font-medium transition-colors shrink-0 ${
 											filter === "last2"
-												? "bg-primary text-primary-foreground"
+												? "bg-[rgb(var(--ds-native-lime))] text-black"
 												: "bg-secondary/50 text-muted-foreground hover:bg-secondary"
 										}`}
 									>
@@ -527,7 +527,7 @@ export function PerformanceTrend({
 										onClick={() => setFilter("last1")}
 										className={`px-3 py-1 rounded-md text-xs font-medium transition-colors shrink-0 ${
 											filter === "last1"
-												? "bg-primary text-primary-foreground"
+												? "bg-[rgb(var(--ds-native-lime))] text-black"
 												: "bg-secondary/50 text-muted-foreground hover:bg-secondary"
 										}`}
 									>

@@ -1,6 +1,6 @@
 import Foundation
 
-enum RivalryMissionType: String, Codable, Sendable {
+nonisolated enum RivalryMissionType: String, Codable, Sendable {
     case climbRank = "climb_rank"
     case defendRank = "defend_rank"
     case settleScore = "settle_score"
@@ -8,7 +8,7 @@ enum RivalryMissionType: String, Codable, Sendable {
     case closeGap = "close_gap"
 }
 
-enum RivalryPlayerTier: String, Codable, Sendable {
+nonisolated enum RivalryPlayerTier: String, Codable, Sendable {
     case provisional
     case top
     case mid
@@ -24,7 +24,7 @@ enum RivalryPlayerTier: String, Codable, Sendable {
     }
 }
 
-enum RivalryMissionMetricValue: Hashable, Codable, Sendable {
+nonisolated enum RivalryMissionMetricValue: Hashable, Codable, Sendable {
     case number(Double)
     case string(String)
     case boolean(Bool)
@@ -84,7 +84,7 @@ enum RivalryMissionMetricValue: Hashable, Codable, Sendable {
     }
 }
 
-struct RivalryMission: Identifiable, Hashable, Codable, Sendable {
+nonisolated struct RivalryMission: Identifiable, Hashable, Codable, Sendable {
     let id: String
     let type: RivalryMissionType
     let title: String
@@ -103,7 +103,7 @@ struct RivalryMission: Identifiable, Hashable, Codable, Sendable {
     }
 }
 
-struct RivalryMissionSnapshot: Identifiable, Hashable, Codable, Sendable {
+nonisolated struct RivalryMissionSnapshot: Identifiable, Hashable, Codable, Sendable {
     let playerId: UUID
     let playerName: String
     let playerAvatarUrl: URL?

@@ -1683,13 +1683,7 @@ final class SessionDetailModelTests: XCTestCase {
             resolvingAgainstBaseURL: false
         )
 
-        XCTAssertEqual(components?.path, "/api/admin/users")
-        XCTAssertEqual(
-            components?.queryItems?.first {
-                $0.name == "excludeGuests"
-            }?.value,
-            "true"
-        )
+        XCTAssertEqual(components?.path, "/api/sessions/players")
     }
 
     @MainActor

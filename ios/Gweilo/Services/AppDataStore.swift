@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import WidgetKit
 
-struct HomeDashboardSnapshot: Codable, Equatable, Sendable {
+nonisolated struct HomeDashboardSnapshot: Codable, Equatable, Sendable {
     let topThreeSinglesPlayers: [RankingEntry]
     let currentUserLatestSessionDelta: Double?
     let currentUserLatestFormScore: Double?
@@ -45,6 +45,17 @@ struct HomeLatestSessionPerformance: Equatable, Sendable {
 }
 
 private extension PlayerEloHistory {
+    // Older versions persisted profile-length histories in the launch snapshot.
+    var homeWindow: Self {
+        var ids = Set<UUID>()
+        var dates = Set<Date>()
+        let recent = points.reversed().prefix { point in
+            if let id = point.sessionID { ids.insert(id) } else { dates.insert(point.date) }
+            return ids.count + dates.count <= 8
+        }
+        return Self(points: Array(recent.reversed()), currentElo: currentElo)
+    }
+
     var latestSessionDelta: Double? {
         let matchPoints = points.filter { $0.match > 0 }
         guard let latestPoint = matchPoints.last else { return nil }
@@ -61,7 +72,21 @@ private extension PlayerEloHistory {
     }
 }
 
-struct HomeDashboardSnapshotStore {
+// UserDefaults is thread-safe. All asynchronous snapshot writes share a FIFO queue,
+// including writes from successive store instances for the same account.
+nonisolated struct HomeDashboardSnapshotStore: @unchecked Sendable {
+    private static let writer = DispatchQueue(label: "gweilo.home-snapshot", qos: .utility)
+
+    func enqueue(_ snapshot: HomeDashboardSnapshot, for userID: UUID) {
+        Self.writer.async { save(snapshot, for: userID) }
+    }
+
+    func finishWrites() async {
+        await withCheckedContinuation { continuation in
+            Self.writer.async { continuation.resume() }
+        }
+    }
+
     private let defaults: UserDefaults
     private let keyPrefix = "home-dashboard-snapshot-v1"
 
@@ -165,12 +190,44 @@ final class AppDataStore {
     private(set) var rankingsErrorMessage: String?
     private(set) var sessionsErrorMessage: String?
 
+    private(set) var hasMoreSessions = true
+    private(set) var isLoadingOlderSessions = false
+    private var archiveDepth = 30
+    private var archiveRevision = 0
+
+    func linkedSession(_ id: UUID) async throws -> SessionSummary? {
+        try await client.fetchSessions(limit: 1, id: id).first
+    }
+
+    func loadOlderSessions() async {
+        guard hasMoreSessions, !isSessionsLoading, !isLoadingOlderSessions else { return }
+        isLoadingOlderSessions = true
+        defer { isLoadingOlderSessions = false }
+        let revision = archiveRevision
+        do {
+            let page = try await client.fetchSessions(limit: 31, offset: sessions.count)
+            guard revision == archiveRevision, isActiveStore, !Task.isCancelled else { return }
+            let existing = Set(sessions.map(\.id))
+            sessions += page.prefix(30).filter { !existing.contains($0.id) }
+            archiveDepth = max(30, sessions.count)
+            hasMoreSessions = page.count > 30
+            sessionsErrorMessage = nil
+        } catch {
+            if revision == archiveRevision && isActiveStore && !Task.isCancelled {
+                sessionsErrorMessage = AppNetwork.message(for: error)
+            }
+        }
+    }
+
     private var client: SupabaseDataClient
     private var apiClient: GweiloAPIClient
     private var missionsClient: RivalryMissionsClient
     private let configuration: AppConfiguration
     private let requestExecutor: AuthenticatedRequestExecutor?
     private let networkSession: URLSession
+    @ObservationIgnored private var snapshotBatchDepth = 0
+    @ObservationIgnored private var snapshotDirty = false
+    @ObservationIgnored private var homeHistoryLoadedAt: Date?
     private let homeSnapshotStore: HomeDashboardSnapshotStore
     private let widgetSnapshotStore: GweiloWidgetSnapshotStore
     private var homeLatestSessionDelta: Double?
@@ -274,7 +331,7 @@ final class AppDataStore {
             singlesRankings = snapshot.singlesRankings ?? []
             hasLoadedRankings = snapshot.singlesRankings != nil || !snapshot.topThreeSinglesPlayers.isEmpty
             hasLoadedSessions = snapshot.sessions != nil
-            currentUserEloHistory = snapshot.currentUserEloHistory
+            currentUserEloHistory = snapshot.currentUserEloHistory?.homeWindow
             doublesPlayerRankings = snapshot.doublesPlayerRankings ?? []
             doublesTeamRankings = snapshot.doublesTeamRankings ?? []
             rankingEligibility = snapshot.rankingEligibility ?? .fallback
@@ -521,16 +578,10 @@ final class AppDataStore {
     ) async throws -> PlayerEloHistory {
         if !forceRefresh,
            let cached = playerHistoryCache.freshValue(for: playerID) {
-            if playerID == currentUserID {
-                applyCurrentUserEloHistory(cached)
-            }
             return cached
         }
         let history = try await apiClient.fetchPlayerEloHistory(playerID: playerID)
         playerHistoryCache.insert(history, for: playerID)
-        if playerID == currentUserID {
-            applyCurrentUserEloHistory(history)
-        }
         return history
     }
 
@@ -658,12 +709,14 @@ final class AppDataStore {
     }
 
     func loadHome(forceRefresh: Bool = false) async {
+        snapshotBatchDepth += 1
         async let missions: Void = loadMissions(forceRefresh: forceRefresh)
         async let currentUserHistory: PlayerEloHistory? =
             refreshCurrentUserEloHistory(forceRefresh: forceRefresh)
         await load(forceRefresh: forceRefresh, includeDoubles: false)
         if !Task.isCancelled { hasCompletedInitialHomeLoad = true }
         _ = await (missions, currentUserHistory)
+        await finishSnapshotBatch()
     }
 
     private func prepareAvailableSessionPlayers(
@@ -888,6 +941,7 @@ final class AppDataStore {
             return
         }
 
+        snapshotBatchDepth += 1
         var nextLoadIsForced = forceRefresh
         var nextLoadIncludesDoubles = includeDoubles
         repeat {
@@ -908,8 +962,8 @@ final class AppDataStore {
         loadWaiters.removeAll(keepingCapacity: true)
         waiters.forEach { $0.resume() }
 
-        guard !Task.isCancelled else { return }
-        await refreshAuxiliaryData()
+        if !Task.isCancelled { await refreshAuxiliaryData() }
+        await finishSnapshotBatch()
     }
 
     private func performPrimaryLoad(includeDoubles: Bool) async {
@@ -939,8 +993,19 @@ final class AppDataStore {
         sessionsErrorMessage = nil
         defer { isSessionsLoading = false }
         do {
-            let fetched = try await client.fetchSessions()
-            try Task.checkCancellation()
+            archiveRevision += 1
+            var fetched: [SessionSummary] = []
+            var more = false
+            while fetched.count < archiveDepth {
+                let limit = min(99, archiveDepth - fetched.count)
+                let page = try await client.fetchSessions(limit: limit + 1, offset: fetched.count)
+                try Task.checkCancellation()
+                guard isActiveStore else { return false }
+                fetched += page.prefix(limit)
+                more = page.count > limit
+                if !more { break }
+            }
+            hasMoreSessions = more
             sessions = fetched
             hasLoadedSessions = true
             saveHomeSnapshotIfPossible()
@@ -1011,8 +1076,8 @@ final class AppDataStore {
         isRefreshingAuxiliaryData = true
         defer { isRefreshingAuxiliaryData = false }
 
-        async let sessionPlayersRequest =
-            availableSessionPlayers()
+        async let sessionPlayersRequest: [SessionCreationPlayer]? = canManageSessions
+            ? try? availableSessionPlayers() : nil
         async let widgetHistoryRequest: PlayerEloHistory? =
             refreshCurrentUserEloHistory()
 
@@ -1027,13 +1092,9 @@ final class AppDataStore {
             widgetActiveSession = nil
         }
 
-        do {
-            let players = try await sessionPlayersRequest
-            cachedAvailableSessionPlayers = players
-            saveHomeSnapshotIfPossible()
-        } catch {
-            // Keep persisted players available while offline.
-        }
+        // availableSessionPlayers updates the cache on success. Preserve offline
+        // data after a failed request and skip the moderator endpoint for players.
+        if await sessionPlayersRequest != nil { saveHomeSnapshotIfPossible() }
 
         let widgetHistory = await widgetHistoryRequest
 
@@ -1044,8 +1105,8 @@ final class AppDataStore {
     }
 
     private func refreshCurrentUserEloHistory(forceRefresh: Bool = false) async -> PlayerEloHistory? {
-        if !forceRefresh, let history = playerHistoryCache.freshValue(for: currentUserID) {
-            return history
+        if !forceRefresh, let date = homeHistoryLoadedAt, Date.now.timeIntervalSince(date) < Self.profileCacheLifetime {
+            return currentUserEloHistory
         }
         if let currentUserHistoryRequest {
             return try? await currentUserHistoryRequest.value
@@ -1054,7 +1115,7 @@ final class AppDataStore {
         let apiClient = apiClient
         let currentUserID = currentUserID
         let request = Task {
-            try await apiClient.fetchPlayerEloHistory(playerID: currentUserID)
+            try await apiClient.fetchPlayerEloHistory(playerID: currentUserID, homeTrend: true)
         }
         currentUserHistoryRequest = request
         defer { currentUserHistoryRequest = nil }
@@ -1062,15 +1123,11 @@ final class AppDataStore {
         do {
             let history = try await request.value
             try Task.checkCancellation()
-            playerHistoryCache.insert(history, for: currentUserID)
+            homeHistoryLoadedAt = .now
             applyCurrentUserEloHistory(history)
             return history
         } catch {
-            let cachedHistory = playerHistoryCache.cachedValue(for: currentUserID)
-            if currentUserEloHistory == nil, let cachedHistory {
-                applyCurrentUserEloHistory(cachedHistory)
-            }
-            return cachedHistory ?? currentUserEloHistory
+            return currentUserEloHistory
         }
     }
 
@@ -1087,16 +1144,26 @@ final class AppDataStore {
     }
 
     private func invalidateProfileCaches() {
+        homeHistoryLoadedAt = nil
         playerHistoryCache.removeAll()
         headToHeadCache.removeAll()
         doublesProfileCache.removeAll()
         doublesHistoryCache.removeAll()
     }
 
+    private func finishSnapshotBatch() async {
+        snapshotBatchDepth -= 1
+        guard snapshotBatchDepth == 0, snapshotDirty else { return }
+        saveHomeSnapshotIfPossible()
+        await homeSnapshotStore.finishWrites()
+    }
+
     private func saveHomeSnapshotIfPossible() {
         guard isActiveStore else { return }
         guard hasLoadedRankings || hasLoadedSessions || missionSnapshot != nil else { return }
-        homeSnapshotStore.save(
+        snapshotDirty = snapshotBatchDepth > 0
+        guard !snapshotDirty else { return }
+        homeSnapshotStore.enqueue(
             HomeDashboardSnapshot(
                 topThreeSinglesPlayers: topThreeSinglesPlayers,
                 currentUserLatestSessionDelta: homeLatestSessionDelta,
@@ -1105,7 +1172,7 @@ final class AppDataStore {
                     homeCurrentUserFirstName ?? currentUserFirstName,
                 savedAt: .now,
                 currentUserVocativeName: homeCurrentUserVocativeName,
-                sessions: hasLoadedSessions ? sessions : nil,
+                sessions: hasLoadedSessions ? Array(sessions.prefix(30)) : nil,
                 singlesRankings: hasLoadedRankings ? singlesRankings : nil,
                 doublesPlayerRankings: doublesPlayerRankings,
                 doublesTeamRankings: doublesTeamRankings,
@@ -1116,7 +1183,7 @@ final class AppDataStore {
                 missionSnapshot: missionSnapshot,
                 primaryLoadedAt: lastSuccessfulLoadAt,
                 missionLoadedAt: lastMissionLoadAt,
-                currentUserEloHistory: currentUserEloHistory
+                currentUserEloHistory: currentUserEloHistory?.homeWindow
             ),
             for: currentUserID
         )
@@ -1201,7 +1268,7 @@ final class AppDataStore {
                         .filter { $0.match > 0 }
                         .suffix(7)
                 ).map { Int($0.elo.rounded()) },
-                eloHistory: (history?.points ?? [])
+                eloHistory: history?.widgetElo ?? (history?.points ?? [])
                     .filter { $0.match > 0 }
                     .suffix(80)
                     .map {

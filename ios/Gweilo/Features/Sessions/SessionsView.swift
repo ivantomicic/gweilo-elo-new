@@ -5,6 +5,7 @@ struct SessionsView: View {
     let requestedSessionID: UUID?
     let didOpenRequestedSession: (UUID) -> Void
     @Binding var activeSessionDetailIsPresented: Bool
+    @State private var linkFailed = false
     @State private var navigationPath = NavigationPath()
 
     init(
@@ -58,6 +59,10 @@ struct SessionsView: View {
                     activeSessionDetailIsPresented = false
                 }
             }
+            .alert("Termin nije dostupan", isPresented: $linkFailed) {
+                Button("Pokušaj ponovo") { Task { await openRequestedSession() } }
+                Button("Zatvori", role: .cancel) { if let requestedSessionID { didOpenRequestedSession(requestedSessionID) } }
+            }
             .task(id: requestedSessionID) {
                 await openRequestedSession()
             }
@@ -70,12 +75,10 @@ struct SessionsView: View {
             $0.id == requestedSessionID
         }
         if requestedSession == nil {
-            await dataStore.load()
-            requestedSession = dataStore.sessions.first {
-                $0.id == requestedSessionID
-            }
+            requestedSession = try? await dataStore.linkedSession(requestedSessionID)
         }
-        guard let requestedSession else { return }
+        guard !Task.isCancelled, self.requestedSessionID == requestedSessionID else { return }
+        guard let requestedSession else { linkFailed = true; return }
         navigationPath = NavigationPath()
         navigationPath.append(requestedSession)
         didOpenRequestedSession(requestedSessionID)
@@ -207,11 +210,12 @@ private struct SessionsContent: View {
                     }
                 }
 
-                ForEach(historyGroups) { group in
+                let groups = historyGroups
+                ForEach(groups) { group in
                     VStack(alignment: .leading, spacing: 12) {
                         SessionSectionHeader(
                             title: group.title,
-                            detail: "\(group.sessions.count) \(SessionHistoryFormatter.sessionWord(group.sessions.count))"
+                            detail: dataStore.hasMoreSessions && group.id == groups.last?.id ? "" : "\(group.sessions.count) \(SessionHistoryFormatter.sessionWord(group.sessions.count))"
                         )
 
                         ForEach(group.sessions) { session in
@@ -220,6 +224,15 @@ private struct SessionsContent: View {
                                 rankings: dataStore.singlesRankings
                             )
                         }
+                    }
+                }
+                if dataStore.hasMoreSessions {
+                    Button(dataStore.isLoadingOlderSessions ? "Učitavam…" : "Učitaj starije termine") {
+                        Task { await dataStore.loadOlderSessions() }
+                    }
+                    .disabled(dataStore.isLoadingOlderSessions || dataStore.isSessionsLoading)
+                    if let message = dataStore.sessionsErrorMessage {
+                        Text(message).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
             }

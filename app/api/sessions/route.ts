@@ -37,12 +37,15 @@ export async function GET(request: NextRequest) {
 		const limit = Number(params.get("limit") ?? 30);
 		const offset = Number(params.get("offset") ?? 0);
 		const status = params.get("status");
-		if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100 ||
+		const sessionId = params.get("id");
+		if ((sessionId !== null && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sessionId)) ||
+			!Number.isSafeInteger(limit) || limit < 1 || limit > 100 ||
 			!Number.isSafeInteger(offset) || offset < 0 ||
 			(status !== null && !["active", "completed"].includes(status))) {
 			return NextResponse.json({ error: "Invalid pagination or status" }, { status: 400, headers });
 		}
-		const { data, error } = await createAdminClient().rpc("get_session_list_summaries", {
+		const { data, error } = await createAdminClient().rpc(sessionId ? "get_filtered_session_summaries" : "get_session_list_summaries", {
+			...(sessionId && { p_session_id: sessionId }),
 			p_limit: limit, p_offset: offset, p_status: status,
 		});
 		if (error) throw error;

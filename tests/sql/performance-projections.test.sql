@@ -127,3 +127,42 @@ SELECT session_id FROM public.get_statistics_session_form_inputs(ARRAY['10000000
 INSERT INTO public.statistics_session_forms VALUES ('10000000-0000-0000-0000-000000000001', 1, 'test', 1, '{}');
 UPDATE public.statistics_session_forms SET statistics_revision = 2 WHERE session_id = '10000000-0000-0000-0000-000000000001';
 RESET ROLE;
+
+-- The newer read paths use the same compact session shape and account rules.
+ALTER TABLE auth.users ADD COLUMN email text, ADD COLUMN raw_user_meta_data jsonb;
+ALTER TABLE public.match_elo_history
+    ADD COLUMN player1_id uuid, ADD COLUMN player2_id uuid, ADD COLUMN created_at timestamptz;
+CREATE TABLE public.player_ratings (player_id uuid PRIMARY KEY, matches_played integer);
+GRANT SELECT ON public.player_ratings TO service_role;
+
+\ir ../../supabase/migrations/20261128120000_exact_session_summary.sql
+\ir ../../supabase/migrations/20261128121000_audit_read_paths.sql
+
+UPDATE auth.users SET raw_app_meta_data = '{"role":"guest"}'
+WHERE id = '00000000-0000-0000-0000-000000000002';
+
+SET ROLE service_role;
+DO $$
+DECLARE
+    linked_id uuid := '10000000-0000-0000-0000-000000000001';
+BEGIN
+    IF (SELECT id FROM public.get_filtered_session_summaries(1, 0, NULL, linked_id))
+       IS DISTINCT FROM linked_id THEN
+        RAISE EXCEPTION 'Could not resolve the exact session';
+    END IF;
+    IF (SELECT count(*) FROM public.get_session_picker_players()) <> 3 OR
+       EXISTS (SELECT 1 FROM public.get_session_picker_players()
+               WHERE id IN ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000005')) THEN
+        RAISE EXCEPTION 'Picker must exclude guest and disabled members';
+    END IF;
+    IF (SELECT count(*) FROM public.get_activity_identities()) <> 4 THEN
+        RAISE EXCEPTION 'The activity filter must retain enabled guest identities';
+    END IF;
+    IF has_function_privilege('authenticated', 'public.get_session_picker_players()', 'EXECUTE') OR
+       has_function_privilege('authenticated', 'public.get_activity_identities()', 'EXECUTE') OR
+       has_function_privilege('anon', 'public.get_session_picker_players()', 'EXECUTE') THEN
+        RAISE EXCEPTION 'Identity projection is exposed';
+    END IF;
+END;
+$$;
+RESET ROLE;

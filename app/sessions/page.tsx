@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import Link from "next/link";
+import { getSessionAccessory } from "@/lib/navigation/session-accessory";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { AuthGuard } from "@/components/auth/auth-guard";
@@ -86,7 +88,7 @@ function readCachedSessions(userId: string | undefined) {
 }
 
 function SessionsPageContent() {
-	const { session: authSession } = useAuth();
+	const { session: authSession, isAuthenticated, role } = useAuth();
 	const router = useRouter();
 	const shouldReduceMotion = useReducedMotion();
 	const {
@@ -98,6 +100,8 @@ function SessionsPageContent() {
 	const accessToken = authSession?.access_token;
 	const cachedSessions = useMemo(() => readCachedSessions(userId), [userId]);
 	const latestRequest = useRef(0);
+	const loaded = useRef<Session[]>(cachedSessions?.sessions ?? []);
+	const desiredDepth = useRef(Math.max(PAGE_SIZE, loaded.current.length));
 	const [sessions, setSessions] = useState<Session[]>(
 		() => cachedSessions?.sessions ?? [],
 	);
@@ -147,39 +151,38 @@ function SessionsPageContent() {
 					return;
 				}
 
-				const body = await fetchClientResource<{ sessions: SessionListSummary[] }>(
-					userId!, `/api/sessions?limit=${PAGE_SIZE}&offset=${offset}`,
-				);
-				if (requestId !== latestRequest.current) return;
-				const sessionsWithCounts = body.sessions.map(toSessionCard);
-				const nextHasMore = sessionsWithCounts.length === PAGE_SIZE;
-
-				// Show sessions immediately (best/worst data from database if available)
-				if (append) {
-					setSessions((prev) => {
-						const nextSessions = [...prev, ...sessionsWithCounts];
-						if (userId) {
-							writeStaleCache<SessionsCache>(
-								getSessionsCacheKey(userId),
-								{ sessions: nextSessions, hasMore: nextHasMore },
-								{ version: SESSIONS_CACHE_VERSION },
-							);
-						}
-						return nextSessions;
-					});
-				} else {
-					setSessions(sessionsWithCounts);
-					if (userId) {
-						writeStaleCache<SessionsCache>(
-							getSessionsCacheKey(userId),
-							{ sessions: sessionsWithCounts, hasMore: nextHasMore },
-							{ version: SESSIONS_CACHE_VERSION },
-						);
+				let depth = append ? offset + PAGE_SIZE : desiredDepth.current;
+				const anchor = append ? undefined : loaded.current.at(-1);
+				desiredDepth.current = Math.max(desiredDepth.current, depth);
+				const rows = append ? [...loaded.current] : [];
+				let start = append ? offset : 0;
+				let nextHasMore = false;
+				while (start < depth) {
+					const takeLimit = Math.min(99, depth - start);
+					const limit = takeLimit + 1;
+					const body = await fetchClientResource<{ sessions: SessionListSummary[] }>(
+						userId, `/api/sessions?limit=${limit}&offset=${start}`, { force: true },
+					);
+					if (requestId !== latestRequest.current) return;
+					const take = Math.min(takeLimit, body.sessions.length);
+					rows.push(...body.sessions.slice(0, take).map(toSessionCard));
+					start += take;
+					nextHasMore = body.sessions.length > take;
+					if (!nextHasMore) break;
+					const last = rows.at(-1);
+					if (start >= depth && anchor && last &&
+						(last.created_at > anchor.created_at || (last.created_at === anchor.created_at && last.id > anchor.id))) {
+						// New sessions can push the previous bottom row onto the next page.
+						depth += PAGE_SIZE;
 					}
 				}
-
-				// Check if there are more items to load
+				const next = Array.from(new Map(rows.map(row => [row.id, row])).values());
+				loaded.current = next;
+				desiredDepth.current = Math.max(PAGE_SIZE, next.length);
+				setSessions(next);
 				setHasMore(nextHasMore);
+				writeStaleCache<SessionsCache>(getSessionsCacheKey(userId),
+					{ sessions: next, hasMore: nextHasMore }, { version: SESSIONS_CACHE_VERSION });
 			} catch (err) {
 				if (requestId !== latestRequest.current) return;
 				console.error("Error fetching sessions:", err);
@@ -200,6 +203,8 @@ function SessionsPageContent() {
 	useEffect(() => {
 		if (userId) {
 			const cached = readCachedSessions(userId);
+			loaded.current = cached?.sessions ?? [];
+			desiredDepth.current = Math.max(PAGE_SIZE, loaded.current.length);
 			if (cached) {
 				setSessions(cached.sessions);
 				setHasMore(cached.hasMore);
@@ -268,6 +273,15 @@ function SessionsPageContent() {
 		}
 	}, [fetchSessions, loadingMore, hasMore, sessions.length]);
 
+	const accessory = getSessionAccessory({ isAuthenticated, role, pathname: "/sessions",
+		loading: loadingActiveSession || Boolean(activeSessionError), activeSession });
+	const desktopAction = accessory && (
+		<Link href={accessory.href} aria-label={accessory.ariaLabel}
+			className="mb-5 hidden w-fit rounded-full bg-[rgb(var(--ds-native-lime))] px-5 py-2.5 font-bold text-black md:block">
+			{accessory.label}
+		</Link>
+	);
+
 	if (loading) {
 		return (
 			<SessionsLayout>
@@ -294,6 +308,7 @@ function SessionsPageContent() {
 
 	return (
 		<SessionsLayout>
+			{desktopAction}
 			{visibleSessions.length === 0 ? (
 				<motion.div
 					initial={
@@ -338,14 +353,14 @@ function SessionsPageContent() {
 							</Stack>
 						)}
 
-						{groupCompletedSessions(visibleSessions).map((group) => (
+						{groupCompletedSessions(visibleSessions).map((group, index, groups) => (
 							<section key={group.title} className="space-y-3">
 								<div className="flex items-baseline justify-between gap-4 px-0.5">
 									<h2 className="font-session-label text-ios-label-13 font-semibold tracking-[0.138em] text-ds-section-accent">
 										{group.title}
 									</h2>
 									<p className="text-ios-caption font-semibold tracking-wide text-ds-button-muted">
-										{sessionCountLabel(group.sessions.length)}
+										{(!hasMore || index < groups.length - 1) && sessionCountLabel(group.sessions.length)}
 									</p>
 								</div>
 								<Stack direction="column" spacing={3}>

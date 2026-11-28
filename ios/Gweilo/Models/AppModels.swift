@@ -24,12 +24,12 @@ enum RankingCategory: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-struct RankingEligibilityRule: Codable, Hashable, Sendable {
+nonisolated struct RankingEligibilityRule: Codable, Hashable, Sendable {
     let minimumMatches: Int
     let maximumInactivityDays: Int
 }
 
-struct RankingEligibility: Codable, Hashable, Sendable {
+nonisolated struct RankingEligibility: Codable, Hashable, Sendable {
     let singles: RankingEligibilityRule
     let doublesPlayers: RankingEligibilityRule
     let doublesTeams: RankingEligibilityRule
@@ -58,7 +58,7 @@ struct RankingEligibility: Codable, Hashable, Sendable {
     }
 }
 
-struct RankingEntry: Identifiable, Hashable, Codable, Sendable {
+nonisolated struct RankingEntry: Identifiable, Hashable, Codable, Sendable {
     let id: UUID
     let name: String
     let avatarURL: URL?
@@ -121,7 +121,7 @@ struct RankingEntry: Identifiable, Hashable, Codable, Sendable {
     }
 }
 
-struct PlayerEloHistoryPoint: Codable, Identifiable, Hashable, Sendable {
+nonisolated struct PlayerEloHistoryPoint: Codable, Identifiable, Hashable, Sendable {
     var id: Int { match }
 
     let match: Int
@@ -187,7 +187,7 @@ struct PlayerEloHistoryPoint: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
-enum MatchOutcome: String, Codable, Hashable, Sendable {
+nonisolated enum MatchOutcome: String, Codable, Hashable, Sendable {
     case win
     case loss
     case draw
@@ -209,7 +209,7 @@ enum MatchOutcome: String, Codable, Hashable, Sendable {
     }
 }
 
-enum EloPerformanceBand: String, Hashable, Sendable {
+nonisolated enum EloPerformanceBand: String, Hashable, Sendable {
     case gain
     case steady
     case loss
@@ -248,13 +248,14 @@ enum EloPerformanceBand: String, Hashable, Sendable {
     }
 }
 
-enum FormPerformanceScore {
+nonisolated enum FormPerformanceScore {
     static func fallback(for eloDelta: Double) -> Double {
         min(1, max(-1, eloDelta / 5))
     }
 }
 
-struct PlayerEloHistory: Codable, Hashable, Sendable {
+nonisolated struct PlayerEloHistory: Codable, Hashable, Sendable {
+    var widgetElo: [GweiloWidgetEloPoint]? = nil
     let points: [PlayerEloHistoryPoint]
     let currentElo: Double
 }
@@ -569,14 +570,14 @@ struct DoublesTeamProfile: Identifiable, Hashable, Sendable {
     let elo: Int
 }
 
-enum SessionStatus: String, Codable, Hashable, Sendable {
+nonisolated enum SessionStatus: String, Codable, Hashable, Sendable {
     case active
     case completed
 
     var label: String { rawValue.uppercased() }
 }
 
-struct SessionSummary: Identifiable, Hashable, Codable, Sendable {
+nonisolated struct SessionSummary: Identifiable, Hashable, Codable, Sendable {
     let id: UUID
     let createdAt: Date
     let playerCount: Int
@@ -616,7 +617,7 @@ enum FourPlayerSessionFormat: String, CaseIterable, Codable, Identifiable, Senda
     }
 }
 
-struct SessionCreationPlayer: Identifiable, Hashable, Codable, Sendable {
+nonisolated struct SessionCreationPlayer: Identifiable, Hashable, Codable, Sendable {
     let id: UUID
     let name: String
     let avatarURL: URL?

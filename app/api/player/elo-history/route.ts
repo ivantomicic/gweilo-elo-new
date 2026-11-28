@@ -8,6 +8,7 @@ import {
 	type TwoHalfSinglesConfig,
 } from "@/lib/sessions/two-half-singles";
 import { fetchAllQueryPages, fetchQueryByIds } from "@/lib/supabase/pagination";
+import { recentSessionHistory } from "@/lib/elo/recent-history";
 import { buildEloHistoryMatchPerspective } from "@/lib/elo/history";
 
 type HistorySession = { id: string; created_at: string; player_count: number };
@@ -81,12 +82,33 @@ export async function GET(request: NextRequest) {
 
 		// Embed ordering and session metadata in the first read. The independent
 		// current rating request runs alongside it; no unbounded IN URL is built.
-		const [eloHistory, ratingResult] = await Promise.all([
-			fetchAllQueryPages<HistoryRecord>((from, to) => supabase.from("match_elo_history")
-				.select("match_id, player1_id, player2_id, player1_elo_after, player2_elo_after, player1_elo_delta, player2_elo_delta, created_at, session_matches!inner(id, session_id, round_number, match_order, match_type, player_ids, team1_score, team2_score, sessions(id, created_at, player_count))")
+		const historyQuery = () => supabase.from("match_elo_history")
+			.select("match_id, player1_id, player2_id, player1_elo_after, player2_elo_after, player1_elo_delta, player2_elo_delta, created_at, session_matches!inner(id, session_id, round_number, match_order, match_type, player_ids, team1_score, team2_score, sessions(id, created_at, player_count))")
+			.eq("session_matches.match_type", "singles");
+		const view = searchParams.get("view");
+		const homeTrend = view === "home" || view === "home-widget";
+		const widgetElo: { elo: number; delta: number | null }[] = [];
+		const historyRequest = homeTrend
+			? recentSessionHistory<HistoryRecord>(async (side, offset, size) => {
+				const rating = side === "player1_id" ? "player1_elo_after" : "player2_elo_after";
+				const { data, error } = await historyQuery().eq(side, userId).not(rating, "is", null)
+					.order("created_at", { ascending: false }).order("match_id", { ascending: false })
+					.range(offset, offset + size - 1).returns<HistoryRecord[]>();
+				if (error) throw error;
+				return data ?? [];
+			}, view === "home-widget" ? row => {
+				const first = row.player1_id === userId;
+				const elo = first ? row.player1_elo_after : row.player2_elo_after;
+				const delta = first ? row.player1_elo_delta : row.player2_elo_delta;
+				if (elo != null) widgetElo.push({
+					elo: Math.round(Number(elo)), delta: delta == null ? null : Math.round(Number(delta)),
+				});
+			} : undefined)
+			: fetchAllQueryPages<HistoryRecord>((from, to) => historyQuery()
 				.or(`player1_id.eq.${userId},player2_id.eq.${userId}`)
-				.eq("session_matches.match_type", "singles")
-				.order("created_at").order("match_id").range(from, to).returns<HistoryRecord[]>()),
+				.order("created_at").order("match_id").range(from, to).returns<HistoryRecord[]>());
+		const [eloHistory, ratingResult] = await Promise.all([
+			historyRequest,
 			supabase.from("player_ratings").select("elo").eq("player_id", userId).maybeSingle(),
 		]);
 		if (ratingResult.error) throw ratingResult.error;
@@ -242,6 +264,7 @@ export async function GET(request: NextRequest) {
 
 		return NextResponse.json({
 			data: dataPoints,
+			...(view === "home-widget" && { widgetElo: widgetElo.reverse() }),
 			currentElo: currentElo,
 		});
 	} catch (error) {

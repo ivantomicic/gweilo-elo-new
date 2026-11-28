@@ -589,9 +589,32 @@ private struct MatchSide: View {
     let focus: ScoreField
     let focusedScore: FocusState<ScoreField?>.Binding
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title2) private var scoreFieldSize = 58
 
     var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(name).font(.headline).fixedSize(horizontal: false, vertical: true)
+                    HStack {
+                        ScoreEntryAvatarStack(participants: participants)
+                        if let prediction {
+                            Text("\(Int(prediction.rating.rounded())) Elo")
+                                .font(.caption.monospacedDigit())
+                        }
+                    }
+                    if let prediction { EloPredictionStrip(prediction: prediction) }
+                    scoreInput
+                }
+            } else {
+                compactSide
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var compactSide: some View {
         HStack(spacing: 12) {
             ScoreEntryAvatarStack(participants: participants)
 
@@ -617,29 +640,32 @@ private struct MatchSide: View {
 
             Spacer(minLength: 4)
 
-            TextField("0", value: $score, format: .number)
-                .keyboardType(.numberPad)
-                .multilineTextAlignment(.center)
-                .font(GweiloTheme.displayFont(size: 31, relativeTo: .title2).monospacedDigit())
-                .foregroundStyle(GweiloTheme.bone)
-                .frame(width: scoreFieldSize, height: scoreFieldSize)
-                .background(
-                    GweiloTheme.raisedSurface,
-                    in: .rect(cornerRadius: 11)
-                )
-                .overlay {
-                    RoundedRectangle(cornerRadius: 11)
-                        .stroke(
-                            focusedScore.wrappedValue == focus
-                                ? GweiloTheme.lime
-                                : GweiloTheme.accent.opacity(0.34),
-                            lineWidth: focusedScore.wrappedValue == focus ? 2 : 1
-                        )
-                }
-                .focused(focusedScore, equals: focus)
-                .accessibilityLabel("Rezultat za \(name)")
+            scoreInput
         }
-        .accessibilityElement(children: .contain)
+    }
+
+    private var scoreInput: some View {
+        TextField("0", value: $score, format: .number)
+            .keyboardType(.numberPad)
+            .multilineTextAlignment(.center)
+            .font(GweiloTheme.displayFont(size: 31, relativeTo: .title2).monospacedDigit())
+            .foregroundStyle(GweiloTheme.bone)
+            .frame(width: scoreFieldSize, height: scoreFieldSize)
+            .background(
+                GweiloTheme.raisedSurface,
+                in: .rect(cornerRadius: 11)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 11)
+                    .stroke(
+                        focusedScore.wrappedValue == focus
+                            ? GweiloTheme.lime
+                            : GweiloTheme.accent.opacity(0.34),
+                        lineWidth: focusedScore.wrappedValue == focus ? 2 : 1
+                    )
+            }
+            .focused(focusedScore, equals: focus)
+            .accessibilityLabel("Rezultat za \(name)")
     }
 }
 
@@ -647,18 +673,20 @@ private struct EloPredictionStrip: View {
     let prediction: EloSidePrediction
 
     var body: some View {
-        HStack(spacing: 7) {
-            PredictionDelta(label: "P", value: prediction.win, color: GweiloTheme.lime)
-            PredictionDelta(label: "N", value: prediction.draw, color: GweiloTheme.amber)
-            PredictionDelta(label: "I", value: prediction.loss, color: GweiloTheme.coral)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 7) { deltas }
+            VStack(alignment: .leading, spacing: 4) { deltas }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "Elo \(Int(prediction.rating.rounded())). "
-                + "pobeda \(formatted(prediction.win)), "
-                + "nerešeno \(formatted(prediction.draw)), "
-                + "poraz \(formatted(prediction.loss)) Elo"
+            "Elo \(Int(prediction.rating.rounded())). " + "pobeda \(formatted(prediction.win)), nerešeno \(formatted(prediction.draw)), poraz \(formatted(prediction.loss)) Elo"
         )
+    }
+
+    @ViewBuilder private var deltas: some View {
+        PredictionDelta(label: "P", value: prediction.win, color: GweiloTheme.lime)
+        PredictionDelta(label: "N", value: prediction.draw, color: GweiloTheme.amber)
+        PredictionDelta(label: "I", value: prediction.loss, color: GweiloTheme.coral)
     }
 
     private func formatted(_ value: Double) -> String {
@@ -702,7 +730,7 @@ private struct ScoreEntryAvatarStack: View {
                     name: participant.name,
                     initials: participant.initials,
                     avatarURL: participant.avatarURL,
-                    size: avatarSize
+                    size: min(avatarSize, 48)
                 )
                 .overlay {
                     Circle()
@@ -775,21 +803,26 @@ struct ScoreEntryPreviewScreen: View {
         if let round = detail.rounds.first(
             where: { $0.number == detail.session.currentRound }
         ) {
-            ScoreEntryView(
-                round: round,
-                detail: detail,
-                submit: { _ in
-                    try await Task.sleep(for: .milliseconds(700))
-                    return RoundSubmissionResult(
-                        success: true,
-                        message: "Runda je sačuvana",
-                        ratingsDeferred: false,
-                        ratingsApplied: true,
-                        combinedWithRound: nil
+            NavigationStack {
+                ScrollView {
+                    ScoreEntryView(
+                        round: round,
+                        detail: detail,
+                        submit: { _ in
+                            try await Task.sleep(for: .milliseconds(700))
+                            return RoundSubmissionResult(
+                                success: true,
+                                message: "Runda je sačuvana",
+                                ratingsDeferred: false,
+                                ratingsApplied: true,
+                                combinedWithRound: nil
+                            )
+                        },
+                        onSubmitted: { _, _ in }
                     )
-                },
-                onSubmitted: { _, _ in }
-            )
+                    .padding(.horizontal)
+                }
+            }
         }
     }
 }

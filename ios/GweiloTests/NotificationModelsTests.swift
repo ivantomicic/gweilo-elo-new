@@ -68,7 +68,95 @@ private final class StartupURLProtocol: URLProtocol, @unchecked Sendable {
 }
 
 
+nonisolated private final class SnapshotTestDefaults: UserDefaults, @unchecked Sendable {
+    private let lock = NSLock()
+    private var writes: [Bool] = []
+    var snapshotWritesOnMainThread: [Bool] { lock.withLock { writes } }
+    override func set(_ value: Any?, forKey key: String) {
+        if key.hasPrefix("home-dashboard-snapshot") {
+            lock.withLock { writes.append(Thread.isMainThread) }
+        }
+        super.set(value, forKey: key)
+    }
+}
+
 final class NotificationModelsTests: XCTestCase {
+    @MainActor
+    func testSessionListUsesCompactAPIAndPreservesCompletedMatchCounts() async throws {
+        StartupURLProtocol.reset { request in
+            XCTAssertEqual(request.url?.path, "/api/sessions")
+            XCTAssertEqual(request.url?.query, "limit=30")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer test")
+            return (200, Data(#"""
+            {"sessions":[{
+                "id":"10000000-0000-0000-0000-000000000001",
+                "player_count":4,"created_at":"2026-10-01T18:00:00.123Z","status":"active",
+                "current_round":2,"total_rounds":6,
+                "singles_match_count":12,"doubles_match_count":3,
+                "completed_singles_match_count":2,"completed_doubles_match_count":0,
+                "best_player_display_name":"Player","best_player_delta":12.25,
+                "worst_player_display_name":null,"worst_player_delta":null
+            }]}
+            """#.utf8), 0)
+        }
+        let client = SupabaseDataClient(configuration: startupConfiguration, accessToken: "test", session: startupNetwork())
+        let summaries = try await client.fetchSessions()
+        let summary = try XCTUnwrap(summaries.first)
+        XCTAssertEqual(summary.singlesMatches, 2)
+        XCTAssertEqual(summary.doublesMatches, 0)
+        XCTAssertEqual(summary.currentRound, 2)
+        XCTAssertEqual(summary.totalRounds, 6)
+        XCTAssertEqual(summary.bestDelta, 12)
+        XCTAssertEqual(summary.bestPlayer, "Player")
+        XCTAssertEqual(StartupURLProtocol.requestCount, 1)
+    }
+
+    @MainActor
+    func testArchiveContinuationAndUncachedLinkSurviveRefresh() async throws {
+        let ids = (0..<36).map { _ in UUID().uuidString.lowercased() }
+        StartupURLProtocol.reset { request in
+            switch request.url!.path {
+            case "/api/sessions":
+                let query = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)!.queryItems ?? []
+                func value(_ key: String) -> String? { query.first { $0.name == key }?.value }
+                let selected: [String]
+                if let id = value("id") { selected = ids.filter { $0 == id } }
+                else { selected = Array(ids.dropFirst(Int(value("offset") ?? "0")!).prefix(Int(value("limit")!)!)) }
+                let rows: [[String: Any]] = selected.map {
+                    ["id": $0, "created_at": "2026-11-01T18:00:00Z", "status": "completed",
+                     "player_count": 4, "total_rounds": 3, "completed_singles_match_count": 2,
+                     "completed_doubles_match_count": 1]
+                }
+                return (200, try! JSONSerialization.data(withJSONObject: ["sessions": rows]), 0)
+            case "/api/sessions/active": return (200, Data(#"{"sessionId":null}"#.utf8), 0)
+            case "/api/statistics": return (200, Data(#"{"singles":[]}"#.utf8), 0)
+            default: return (503, Data(), 0)
+            }
+        }
+        let store = AppDataStore(configuration: startupConfiguration, session: startupSession(), networkSession: startupNetwork())
+        defer { store.deactivate() }
+        let coldLink = try await store.linkedSession(UUID(uuidString: ids[30])!)
+        XCTAssertEqual(coldLink?.id.uuidString.lowercased(), ids[30])
+        await store.load(forceRefresh: true)
+        XCTAssertEqual(store.sessions.count, 30)
+        XCTAssertTrue(store.hasMoreSessions)
+        await store.loadOlderSessions()
+        XCTAssertEqual(store.sessions.map { $0.id.uuidString.lowercased() }, ids)
+        XCTAssertFalse(store.hasMoreSessions)
+        await store.load(forceRefresh: true)
+        XCTAssertEqual(store.sessions.map { $0.id.uuidString.lowercased() }, ids)
+        let unavailable = try await store.linkedSession(UUID())
+        XCTAssertNil(unavailable)
+    }
+
+    @MainActor
+    func testSessionListRejectsUnauthorizedResponses() async {
+        StartupURLProtocol.reset { _ in (401, Data(), 0) }
+        let client = SupabaseDataClient(configuration: startupConfiguration, accessToken: "test", session: startupNetwork())
+        do { _ = try await client.fetchSessions(); XCTFail("Unauthorized summaries must not be accepted") }
+        catch LiveDataError.unauthorized { }
+        catch { XCTFail("Unexpected error: \(error)") }
+    }
     @MainActor
     func testHomepageUsesSinglesOnlyStatisticsEndpoint() async throws {
         StartupURLProtocol.reset { request in
@@ -253,27 +341,33 @@ final class NotificationModelsTests: XCTestCase {
             switch request.url!.path {
             case "/api/statistics":
                 return (200, Data(#"{"singles":[],"doublesPlayers":[],"doublesTeams":[]}"#.utf8), 0)
-            case "/rest/v1/sessions": return (200, Data("[]".utf8), 1)
+            case "/api/sessions": return (200, Data(#"{"sessions":[]}"#.utf8), 1)
+            case "/api/missions": return (200, Data(#"{"snapshot":null}"#.utf8), 0)
+            case "/api/sessions/players": return (200, Data(#"{"users":[]}"#.utf8), 0)
+            case "/api/player/elo-history":
+                XCTAssertTrue(request.url!.query!.contains("view=home-widget"))
+                return (200, Data(#"{"data":[],"currentElo":1500}"#.utf8), 0)
             case "/api/sessions/active": return (200, Data(#"{"sessionId":null}"#.utf8), 0)
             default: return (200, Data("[]".utf8), 0)
             }
         }
         let suite = "StartupTests-\(UUID())"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let defaults = try XCTUnwrap(SnapshotTestDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let snapshots = HomeDashboardSnapshotStore(defaults: defaults)
         let authSession = startupSession()
         let store = AppDataStore(configuration: startupConfiguration, session: authSession,
                                  homeSnapshotStore: snapshots, networkSession: startupNetwork())
-        let loading = Task { await store.load() }
+        let loading = Task { await store.loadHome() }
         for _ in 0..<30 {
             if store.hasLoadedRankings { break }
             try await Task.sleep(for: .milliseconds(10))
         }
         XCTAssertTrue(store.hasLoadedRankings)
         XCTAssertFalse(store.hasLoadedSessions)
-        XCTAssertNotNil(snapshots.load(for: authSession.user.id))
+        XCTAssertNil(snapshots.load(for: authSession.user.id), "Disk writes wait for the refresh batch")
         await loading.value
+        XCTAssertEqual(defaults.snapshotWritesOnMainThread, [false])
         store.deactivate()
         let restored = AppDataStore(configuration: startupConfiguration, session: authSession,
                                     homeSnapshotStore: snapshots, networkSession: startupNetwork())

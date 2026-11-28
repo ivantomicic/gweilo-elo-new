@@ -9,7 +9,10 @@ private struct SessionRecord: Decodable, Sendable {
     let bestPlayerDelta: Double?
     let worstPlayerDisplayName: String?
     let worstPlayerDelta: Double?
-    let sessionMatches: [SessionSummaryMatchRecord]?
+    let currentRound: Int?
+    let totalRounds: Int
+    let completedSinglesMatchCount: Int
+    let completedDoublesMatchCount: Int
 
     private enum CodingKeys: String, CodingKey {
         case id
@@ -20,20 +23,15 @@ private struct SessionRecord: Decodable, Sendable {
         case bestPlayerDelta = "best_player_delta"
         case worstPlayerDisplayName = "worst_player_display_name"
         case worstPlayerDelta = "worst_player_delta"
-        case sessionMatches = "session_matches"
+        case currentRound = "current_round"
+        case totalRounds = "total_rounds"
+        case completedSinglesMatchCount = "completed_singles_match_count"
+        case completedDoublesMatchCount = "completed_doubles_match_count"
     }
 }
 
-private struct SessionSummaryMatchRecord: Decodable, Sendable {
-    let matchType: String
-    let roundNumber: Int
-    let status: String?
-
-    private enum CodingKeys: String, CodingKey {
-        case matchType = "match_type"
-        case roundNumber = "round_number"
-        case status
-    }
+private struct SessionListResponse: Decodable, Sendable {
+    let sessions: [SessionRecord]
 }
 
 private struct SessionPlayerRecord: Decodable, Sendable {
@@ -512,35 +510,40 @@ struct SupabaseDataClient: Sendable {
         )
     }
 
-    func fetchSessions() async throws -> [SessionSummary] {
-        let records: [SessionRecord] = try await get(
-            table: "sessions",
-            queryItems: [
-                .init(
-                    name: "select",
-                    value: "id,player_count,created_at,status,best_player_display_name,best_player_delta,worst_player_display_name,worst_player_delta,session_matches(match_type,round_number,status)"
-                ),
-                .init(name: "order", value: "created_at.desc"),
-                .init(name: "limit", value: "30")
-            ]
-        )
+    func makeSessionListRequest(limit: Int = 30, offset: Int = 0, id: UUID? = nil) -> URLRequest {
+        var components = URLComponents(
+            url: configuration.apiBaseURL.appending(path: "api/sessions"),
+            resolvingAgainstBaseURL: false
+        )!
+        components.queryItems = [.init(name: "limit", value: String(limit))]
+        if offset > 0 { components.queryItems?.append(.init(name: "offset", value: String(offset))) }
+        if let id { components.queryItems?.append(.init(name: "id", value: id.uuidString.lowercased())) }
+        var request = URLRequest(url: components.url!)
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        return request
+    }
 
-        return records.map { record in
-            let sessionMatches = record.sessionMatches ?? []
-            let completedMatches = sessionMatches.filter { $0.status == "completed" }
-            let pendingRounds = sessionMatches
-                .filter { $0.status != "completed" }
-                .map(\.roundNumber)
-
-            return SessionSummary(
+    func fetchSessions(limit: Int = 30, offset: Int = 0, id: UUID? = nil) async throws -> [SessionSummary] {
+        let (data, response) = try await authenticatedData(for: makeSessionListRequest(limit: limit, offset: offset, id: id))
+        guard let http = response as? HTTPURLResponse else {
+            throw LiveDataError.invalidResponse
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            if http.statusCode == 401 { throw LiveDataError.unauthorized }
+            throw LiveDataError.requestFailed("Could not load session summaries.")
+        }
+        let result: SessionListResponse = try decode(data)
+        return result.sessions.map { record in
+            SessionSummary(
                 id: record.id,
                 createdAt: record.createdAt,
                 playerCount: record.playerCount,
                 status: record.status,
-                currentRound: record.status == .active ? pendingRounds.min() : nil,
-                totalRounds: sessionMatches.map(\.roundNumber).max() ?? 0,
-                singlesMatches: completedMatches.filter { $0.matchType == "singles" }.count,
-                doublesMatches: completedMatches.filter { $0.matchType == "doubles" }.count,
+                currentRound: record.currentRound,
+                totalRounds: record.totalRounds,
+                singlesMatches: record.completedSinglesMatchCount,
+                doublesMatches: record.completedDoublesMatchCount,
                 bestPlayer: record.bestPlayerDisplayName,
                 bestDelta: record.bestPlayerDelta.map { Int($0.rounded()) },
                 worstPlayer: record.worstPlayerDisplayName,
@@ -602,6 +605,10 @@ struct SupabaseDataClient: Sendable {
             )
         }
 
+        return try decode(data)
+    }
+
+    private func decode<Response: Decodable>(_ data: Data) throws -> Response {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in
             let value = try decoder.singleValueContainer().decode(String.self)
@@ -672,11 +679,11 @@ private struct APIErrorResponse: Decodable {
     let details: String?
 }
 
-private struct AdminUsersResponse: Decodable {
-    let users: [AdminUserResponse]
+private struct PickerPlayersResponse: Decodable {
+    let users: [PickerPlayerResponse]
 }
 
-private struct AdminUserResponse: Decodable {
+private struct PickerPlayerResponse: Decodable {
     let id: UUID
     let name: String
     let avatar: String?
@@ -729,6 +736,7 @@ private struct PlayerEloHistoryPointResponse: Decodable {
 }
 
 private struct PlayerEloHistoryResponse: Decodable {
+    let widgetElo: [GweiloWidgetEloPoint]?
     let data: [PlayerEloHistoryPointResponse]
     let currentElo: Double
 }
@@ -1126,8 +1134,8 @@ struct GweiloAPIClient: Sendable {
         return request
     }
 
-    func fetchPlayerEloHistory(playerID: UUID) async throws -> PlayerEloHistory {
-        let request = try makePlayerEloHistoryRequest(playerID: playerID)
+    func fetchPlayerEloHistory(playerID: UUID, homeTrend: Bool = false) async throws -> PlayerEloHistory {
+        let request = try makePlayerEloHistoryRequest(playerID: playerID, homeTrend: homeTrend)
         let responseBody: PlayerEloHistoryResponse = try await perform(
             request,
             fallbackMessage: "Elo istorija ovog igrača nije mogla da se učita."
@@ -1255,7 +1263,7 @@ struct GweiloAPIClient: Sendable {
 
     func fetchAvailableSessionPlayers() async throws -> [SessionCreationPlayer] {
         let request = makeAvailableSessionPlayersRequest()
-        let response: AdminUsersResponse = try await perform(
+        let response: PickerPlayersResponse = try await perform(
             request,
             fallbackMessage: "Lista igrača nije mogla da se učita."
         )
@@ -1328,17 +1336,7 @@ struct GweiloAPIClient: Sendable {
     }
 
     func makeAvailableSessionPlayersRequest() -> URLRequest {
-        var components = URLComponents(
-            url: configuration.apiBaseURL.appending(path: "api/admin/users"),
-            resolvingAgainstBaseURL: false
-        )
-        components?.queryItems = [
-            URLQueryItem(name: "excludeGuests", value: "true")
-        ]
-        return makeAuthenticatedRequest(
-            url: components?.url
-                ?? configuration.apiBaseURL.appending(path: "api/admin/users")
-        )
+        makeAuthenticatedRequest(path: "api/sessions/players")
     }
 
     func makeSessionPreviewRequest(
@@ -1468,6 +1466,7 @@ struct GweiloAPIClient: Sendable {
             )
         }
         return PlayerEloHistory(
+            widgetElo: responseBody.widgetElo,
             points: points,
             currentElo: responseBody.currentElo
         )
@@ -1499,7 +1498,7 @@ struct GweiloAPIClient: Sendable {
         )
     }
 
-    func makePlayerEloHistoryRequest(playerID: UUID) throws -> URLRequest {
+    func makePlayerEloHistoryRequest(playerID: UUID, homeTrend: Bool = false) throws -> URLRequest {
         var components = URLComponents(
             url: configuration.apiBaseURL.appending(path: "api/player/elo-history"),
             resolvingAgainstBaseURL: false
@@ -1510,6 +1509,7 @@ struct GweiloAPIClient: Sendable {
                 value: playerID.uuidString.lowercased()
             )
         ]
+        if homeTrend { components?.queryItems?.append(URLQueryItem(name: "view", value: "home-widget")) }
         guard let endpoint = components?.url else {
             throw BackendAPIError.invalidResponse
         }

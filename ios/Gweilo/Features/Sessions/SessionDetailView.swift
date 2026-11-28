@@ -136,8 +136,8 @@ struct SessionDetailView: View {
             selectedRoundNumber = nil
             await load()
         }
-        .onChange(of: dataStore.sessions.map(\.id)) { _, sessionIDs in
-            if !sessionIDs.contains(session.id) {
+        .onChange(of: dataStore.sessions.map(\.id)) { previousIDs, sessionIDs in
+            if previousIDs.contains(session.id) && !sessionIDs.contains(session.id) {
                 dismiss()
             }
         }
@@ -1803,6 +1803,7 @@ private struct ScoreboardMatch: View {
     let detail: SessionDetail
     let emphasis: Bool
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var outcomeSize: CGFloat = 30
 
     private var teamOneIDs: [UUID] {
@@ -1851,36 +1852,49 @@ private struct ScoreboardMatch: View {
             style: emphasis ? .live : .neutral,
             contentPadding: 12
         ) {
-            HStack(spacing: 10) {
-                Text(teamOneName)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-
-                outcomeArtwork(teamOneOutcome)
-
-                score(match.teamOneScore, outcome: teamOneOutcome)
-
-                Text("VS")
-                    .font(.caption2.weight(.bold))
-                    .tracking(0.7)
-                    .foregroundStyle(GweiloTheme.muted)
-
-                score(match.teamTwoScore, outcome: teamTwoOutcome)
-
-                outcomeArtwork(teamTwoOutcome)
-
-                Text(teamTwoName)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                if !match.isRated {
-                    Image(systemName: "bolt.slash.fill")
-                        .font(.caption2)
-                        .foregroundStyle(.orange)
-                        .accessibilityLabel("Bez ELO-a")
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(teamOneName).font(.headline)
+                    score(match.teamOneScore, outcome: teamOneOutcome)
+                    Divider()
+                    Text(teamTwoName).font(.headline)
+                    score(match.teamTwoScore, outcome: teamTwoOutcome)
+                    if !match.isRated { Text("Bez ELO-a").font(.caption) }
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 10) {
+                    Text(teamOneName)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+
+                    outcomeArtwork(teamOneOutcome)
+
+                    score(match.teamOneScore, outcome: teamOneOutcome)
+
+                    Text("VS")
+                        .font(.caption2.weight(.bold))
+                        .tracking(0.7)
+                        .foregroundStyle(GweiloTheme.muted)
+
+                    score(match.teamTwoScore, outcome: teamTwoOutcome)
+
+                    outcomeArtwork(teamTwoOutcome)
+
+                    Text(teamTwoName)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                    if !match.isRated {
+                        Image(systemName: "bolt.slash.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.orange)
+                            .accessibilityLabel("Bez ELO-a")
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.68)
             }
-            .font(.subheadline.weight(.semibold))
-            .lineLimit(1)
-            .minimumScaleFactor(0.68)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityResult)

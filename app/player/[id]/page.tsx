@@ -12,6 +12,7 @@ import {
 } from "@/components/player/player-profile-native";
 import { StateBlock } from "@/components/ui/state-block";
 import { PageLoading } from "@/components/ui/loading";
+import { fetchClientResource } from "@/lib/client/resources";
 import { useAuth } from "@/lib/auth/useAuth";
 import { t } from "@/lib/i18n";
 
@@ -34,8 +35,6 @@ type LoadedProfile = {
 	player: PlayerData;
 	stats: PlayerProfileStats | null;
 	rank: number | null;
-	history: PlayerEloPoint[];
-	currentElo: number;
 };
 
 function PlayerPageContent() {
@@ -45,6 +44,8 @@ function PlayerPageContent() {
 	const accessToken = session?.access_token;
 	const currentUserId = session?.user.id ?? null;
 	const [profile, setProfile] = useState<LoadedProfile | null>(null);
+	const [history, setHistory] = useState<EloHistoryResponse | null>(null);
+	const [historyError, setHistoryError] = useState(false);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
@@ -52,7 +53,7 @@ function PlayerPageContent() {
 		let cancelled = false;
 
 		const load = async () => {
-			if (!accessToken) {
+			if (!accessToken || !currentUserId) {
 				setError(t.statistics.error.notAuthenticated);
 				setLoading(false);
 				return;
@@ -62,36 +63,24 @@ function PlayerPageContent() {
 			setError(null);
 
 			try {
-				const headers = { Authorization: `Bearer ${accessToken}` };
-				const [playerResponse, statisticsResponse, historyResponse] =
-					await Promise.all([
-						fetch(`/api/player/${playerId}`, { headers, cache: "no-store" }),
-						fetch("/api/statistics?view=singles", {
-							headers,
-							cache: "no-store",
+				setHistory(null);
+				setHistoryError(false);
+				void fetchClientResource<EloHistoryResponse>(currentUserId,
+					`/api/player/elo-history?playerId=${encodeURIComponent(playerId)}`)
+					.then(data => { if (!cancelled) setHistory(data); })
+					.catch(() => { if (!cancelled) setHistoryError(true); });
+				const [player, statistics] = await Promise.all([
+					fetch(`/api/player/${playerId}`, { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" })
+						.then(async response => {
+							if (!response.ok) throw new Error(response.status === 404 ? "Igrač nije pronađen." : "Nije moguće učitati igrača.");
+							return await response.json() as PlayerData;
 						}),
-						fetch(`/api/player/elo-history?playerId=${encodeURIComponent(playerId)}`, {
-							headers,
-							cache: "no-store",
-						}),
-					]);
-
-				if (!playerResponse.ok) {
-					throw new Error(playerResponse.status === 404 ? "Igrač nije pronađen." : "Nije moguće učitati igrača.");
-				}
-				if (!historyResponse.ok) {
-					throw new Error("Nije moguće učitati Elo istoriju.");
-				}
-
-				const player = (await playerResponse.json()) as PlayerData;
-				const statistics = statisticsResponse.ok
-					? ((await statisticsResponse.json()) as StatisticsResponse)
-					: {};
-				const historyData = (await historyResponse.json()) as EloHistoryResponse;
+					fetchClientResource<StatisticsResponse>(currentUserId, "/api/statistics?view=singles")
+						.catch((): StatisticsResponse => ({})),
+				]);
 				const singles = statistics.singles ?? [];
 				const statsIndex = singles.findIndex((entry) => entry.player_id === playerId);
 				const stats = statsIndex >= 0 ? singles[statsIndex] : null;
-				const history = historyData.data ?? [];
 
 				if (!cancelled) {
 					setProfile({
@@ -102,8 +91,6 @@ function PlayerPageContent() {
 						},
 						stats,
 						rank: statsIndex >= 0 ? statsIndex + 1 : null,
-						history,
-						currentElo: stats?.elo ?? historyData.currentElo ?? history.at(-1)?.elo ?? 1500,
 					});
 				}
 			} catch (loadError) {
@@ -120,7 +107,7 @@ function PlayerPageContent() {
 		return () => {
 			cancelled = true;
 		};
-	}, [accessToken, playerId]);
+	}, [accessToken, currentUserId, playerId]);
 
 	const loadHeadToHead = useCallback(async () => {
 		if (!accessToken || !currentUserId || currentUserId === playerId) {
@@ -157,8 +144,9 @@ function PlayerPageContent() {
 					player={profile.player}
 					stats={profile.stats}
 					rank={profile.rank}
-					history={profile.history}
-					currentElo={profile.currentElo}
+					history={history?.data ?? []}
+					historyStatus={historyError ? "error" : history ? "ready" : "loading"}
+					currentElo={profile.stats?.elo ?? history?.currentElo ?? 1500}
 					currentUserId={currentUserId}
 					loadHeadToHead={loadHeadToHead}
 				/>

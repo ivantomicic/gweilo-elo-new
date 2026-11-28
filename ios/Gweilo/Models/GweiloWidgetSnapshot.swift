@@ -7,7 +7,7 @@ struct GweiloWidgetMatch: Codable, Hashable, Sendable {
     let outcome: String?
 }
 
-struct GweiloWidgetEloPoint: Codable, Hashable, Sendable {
+nonisolated struct GweiloWidgetEloPoint: Codable, Hashable, Sendable {
     let elo: Int
     let delta: Int?
 }

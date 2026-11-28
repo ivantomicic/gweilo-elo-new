@@ -26,14 +26,10 @@ type User = {
 	id: string;
 	name: string;
 	avatar: string | null;
-	email: string;
-	role?: string;
-	elo?: number;
-	matchesPlayed?: number;
 	isPlaceholder?: boolean;
 };
 
-const PLAYER_OPTIONS = [2, 3, 4, 5, 6] as const;
+const MAX_PLAYERS = 6;
 const FORMAT_OPTIONS = ["singles", "mixed"] as const;
 
 function readStoredPlayers(expectedCount: number): User[] {
@@ -53,16 +49,18 @@ function SelectPlayersPageContent() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const { trigger } = useWebHaptics();
-	const playerCount = Number.parseInt(searchParams.get("count") ?? "0", 10);
+
 	const sessionFormat: SessionFormat =
 		searchParams.get("format") === "singles" ? "singles" : "mixed";
-	const isDoubles = playerCount === 6 && sessionFormat === "mixed";
+
 
 	const [users, setUsers] = useState<User[]>([]);
 	const [loadingUsers, setLoadingUsers] = useState(true);
 	const [selectedPlayers, setSelectedPlayers] = useState<User[]>(() =>
-		readStoredPlayers(playerCount),
+		readStoredPlayers(MAX_PLAYERS),
 	);
+	const playerCount = selectedPlayers.length;
+	const isDoubles = playerCount === 6 && sessionFormat === "mixed";
 	const [showGuestSheet, setShowGuestSheet] = useState(false);
 	const [guestName, setGuestName] = useState("");
 	const railRef = useRef<HTMLDivElement>(null);
@@ -84,7 +82,7 @@ function SelectPlayersPageContent() {
 	);
 
 	const isComplete =
-		playerCount >= 2 && selectedPlayers.length === playerCount;
+		playerCount >= 2 && playerCount <= MAX_PLAYERS;
 
 	const updateRailEdges = useCallback(() => {
 		const rail = railRef.current;
@@ -93,12 +91,6 @@ function SelectPlayersPageContent() {
 		setCanScrollLeft(rail.scrollLeft > 4);
 		setCanScrollRight(rail.scrollLeft < maximumOffset - 4);
 	}, []);
-
-	useEffect(() => {
-		if (!playerCount || playerCount < 2 || playerCount > 6) {
-			router.replace("/start-session");
-		}
-	}, [playerCount, router]);
 
 	useEffect(() => {
 		updateRailEdges();
@@ -115,45 +107,12 @@ function SelectPlayersPageContent() {
 				} = await supabase.auth.getSession();
 				if (!session) return;
 
-				const [usersResponse, ratingsResult] = await Promise.all([
-					fetch("/api/admin/users?excludeGuests=true", {
-						headers: {
-							Authorization: `Bearer ${session.access_token}`,
-						},
-					}),
-					supabase
-						.from("player_ratings")
-						.select("player_id, elo, matches_played"),
-				]);
-
-				if (!usersResponse.ok) {
-					console.error("Failed to fetch users");
-					return;
-				}
-
-				const usersData = await usersResponse.json();
-				const ratingsMap = new Map<
-					string,
-					{ elo: number; matchesPlayed: number }
-				>();
-				for (const rating of ratingsResult.data ?? []) {
-					ratingsMap.set(rating.player_id, {
-						elo: rating.elo,
-						matchesPlayed: rating.matches_played ?? 0,
-					});
-				}
-
-				const rankedUsers = ((usersData.users ?? []) as User[])
-					.filter((user) => user.role !== "guest")
-					.map((user) => ({
-						...user,
-						elo: ratingsMap.get(user.id)?.elo,
-						matchesPlayed: ratingsMap.get(user.id)?.matchesPlayed ?? 0,
-					}))
-					.sort(
-						(a, b) => (b.matchesPlayed ?? 0) - (a.matchesPlayed ?? 0),
-					);
-				setUsers(rankedUsers);
+				const response = await fetch("/api/sessions/players", {
+					headers: { Authorization: `Bearer ${session.access_token}` },
+				});
+				if (!response.ok) throw new Error("Failed to fetch players");
+				const data = await response.json();
+				setUsers(data.users);
 			} catch (error) {
 				console.error("Error fetching users:", error);
 			} finally {
@@ -164,22 +123,13 @@ function SelectPlayersPageContent() {
 		void fetchUsersAndRatings();
 	}, []);
 
-	const changePlayerCount = (count: number) => {
-		if (count === playerCount) return;
-		void trigger();
-		setSelectedPlayers([]);
-		sessionStorage.removeItem("selectedPlayers");
-		const format = count === 4 || count === 6 ? "&format=mixed" : "";
-		router.replace(`/start-session/players?count=${count}${format}`);
-	};
-
 	const changeFormat = (format: SessionFormat) => {
 		void trigger();
-		router.replace(`/start-session/players?count=${playerCount}&format=${format}`);
+		router.replace(`/start-session/players?format=${format}`, { scroll: false });
 	};
 
 	const addPlayer = (player: User) => {
-		if (selectedPlayers.length >= playerCount) return;
+		if (selectedPlayers.length >= MAX_PLAYERS) return;
 		void trigger();
 		setSelectedPlayers((current) => [...current, player]);
 	};
@@ -198,14 +148,13 @@ function SelectPlayersPageContent() {
 
 	const addGuest = () => {
 		const name = guestName.trim();
-		if (!name || name.length > 80 || selectedPlayers.length >= playerCount) {
+		if (!name || name.length > 80 || selectedPlayers.length >= MAX_PLAYERS) {
 			return;
 		}
 		addPlayer({
 			id: createClientUuid(),
 			name,
 			avatar: null,
-			email: "",
 			isPlaceholder: true,
 		});
 		closeGuestSheet();
@@ -230,32 +179,13 @@ function SelectPlayersPageContent() {
 			leadingAction={{
 				label: "Nazad",
 				icon: "solar:alt-arrow-left-linear",
-				onClick: () => router.push("/start-session"),
+				onClick: () => router.push("/sessions"),
 			}}
 			footerLabel="Napravi raspored"
 			onFooterAction={continueToSchedule}
 			footerDisabled={!isComplete || loadingUsers}
 		>
 			<div className="flex flex-col gap-5">
-				<section className="space-y-2.5" aria-labelledby="player-count-heading">
-					<SessionCreationSectionHeading
-						detail={`${selectedPlayers.length}/${playerCount} izabrano`}
-					>
-						<span id="player-count-heading">Broj igrača</span>
-					</SessionCreationSectionHeading>
-					<SegmentedControl
-						value={playerCount}
-						options={PLAYER_OPTIONS.map((count) => ({
-							value: count,
-							label: count,
-							ariaLabel: `${count} igrača`,
-						}))}
-						onValueChange={changePlayerCount}
-						ariaLabel="Broj igrača"
-						className="rounded-full [&>button]:min-h-10 [&>button]:rounded-full [&>button]:py-0 [&>button]:font-body [&>button]:text-ios-body [&>button]:font-bold [&>button[data-state=on]]:shadow-none"
-					/>
-				</section>
-
 				{(playerCount === 4 || playerCount === 6) && (
 					<section className="space-y-2.5" aria-labelledby="format-heading">
 						<SessionCreationSectionHeading>
@@ -275,7 +205,7 @@ function SelectPlayersPageContent() {
 				)}
 
 				<section className="space-y-2.5" aria-labelledby="available-heading">
-					<SessionCreationSectionHeading detail="DODIRNI ZA DODAVANJE">
+					<SessionCreationSectionHeading detail="IZABERI 2–6">
 						<span id="available-heading">Dostupni igrači</span>
 					</SessionCreationSectionHeading>
 
@@ -317,7 +247,7 @@ function SelectPlayersPageContent() {
 											key={player.id}
 											type="button"
 											onClick={() => addPlayer(player)}
-											disabled={isComplete}
+											disabled={playerCount >= MAX_PLAYERS}
 											aria-label={`Dodaj ${player.name}`}
 											className="flex w-[68px] shrink-0 flex-col items-center gap-[7px] overflow-hidden transition-[transform,opacity] duration-press ease-ds-out active:scale-[0.965] disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-opacity motion-reduce:active:scale-100"
 										>
@@ -335,7 +265,7 @@ function SelectPlayersPageContent() {
 					<Button
 						variant="outline"
 						onClick={() => setShowGuestSheet(true)}
-						disabled={isComplete}
+						disabled={playerCount >= MAX_PLAYERS}
 						className="h-10 w-full rounded-[10px] border-ds-button-accent-bright/60 text-ios-subheadline text-ds-button-accent-bright"
 					>
 						<Icon icon="solar:user-plus-linear" className="size-4" />
@@ -376,19 +306,18 @@ function SelectPlayersPageContent() {
 				) : (
 					<section aria-labelledby="selected-heading">
 						<SessionCreationSectionHeading
-							detail={`${selectedPlayers.length}/${playerCount}`}
+							detail={String(playerCount)}
 							className="mb-1"
 						>
 							<span id="selected-heading">Izabrani igrači</span>
 						</SessionCreationSectionHeading>
-						{Array.from({ length: playerCount }, (_, index) => (
+						{selectedPlayers.map((player) => (
 							<div
-								key={index}
+								key={player.id}
 								className="flex h-[62px] items-center border-b border-ds-button-hairline/[0.13]"
 							>
 								<PlayerSlot
-									player={selectedPlayers[index]}
-									emptyLabel={`Igrač ${index + 1}`}
+									player={player}
 									onRemove={removePlayer}
 								/>
 							</div>

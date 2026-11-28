@@ -264,7 +264,7 @@ function SettingsPageContent() {
 						>
 							{/* Avatar with camera button */}
 							<Box className="relative">
-								<label>
+								<div>
 									<input
 										type="file"
 										accept="image/*"
@@ -275,7 +275,7 @@ function SettingsPageContent() {
 										disabled={savingProfile}
 										id="avatar-upload"
 									/>
-									<Box className="relative group cursor-pointer">
+									<Box className="relative group">
 										<Box className="size-32 rounded-full overflow-hidden border-2 border-primary/20 bg-card p-1">
 											{avatarPreview ||
 											user.avatar ? (
@@ -304,6 +304,7 @@ function SettingsPageContent() {
 										</Box>
 										<Button
 											type="button"
+											aria-label="Promeni fotografiju"
 											className="absolute bottom-0 right-0 bg-primary text-primary-foreground size-10 rounded-full flex items-center justify-center border-4 border-background shadow-lg active:scale-95 transition-transform p-0"
 											onClick={() =>
 												document
@@ -322,7 +323,7 @@ function SettingsPageContent() {
 											/>
 										</Button>
 									</Box>
-								</label>
+								</div>
 							</Box>
 
 							{/* Display name feedback */}

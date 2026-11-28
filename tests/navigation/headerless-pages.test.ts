@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 test("native hero pages disable the redundant title bar at every breakpoint", () => {
-	for (const file of ["app/page.tsx", "app/statistics/page.tsx", "app/sessions/_components/sessions-layout.tsx", "app/calculator/page.tsx"]) {
+	for (const file of ["components/home/signed-in-home.tsx", "app/team/[id]/page.tsx", "app/statistics/page.tsx", "app/sessions/_components/sessions-layout.tsx", "app/calculator/page.tsx"]) {
 		const source = readFileSync(file, "utf8");
 		assert.match(source, /<AppShell\s[^>]*showHeader=\{false\}/, file);
 		assert.doesNotMatch(source, /data-site-header/, file);

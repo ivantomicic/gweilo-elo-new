@@ -11,6 +11,7 @@ import {
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
 import { supabase } from "@/lib/supabase/client";
@@ -59,13 +60,13 @@ function AuthCapsuleField({
 }: AuthCapsuleFieldProps) {
 	return (
 		<label className="block">
-			<span className="sr-only">{placeholder}</span>
+			<span className="mb-1 block px-5 text-sm font-semibold text-[rgb(var(--ds-native-bone))]">{placeholder}</span>
 			<input
 				id={id}
 				name={name}
 				type={type}
 				value={value}
-				placeholder={placeholder}
+				placeholder={type === "email" ? "ime@primer.rs" : undefined}
 				autoComplete={autoComplete}
 				disabled={disabled}
 				required
@@ -74,7 +75,7 @@ function AuthCapsuleField({
 				onChange={onChange}
 				onFocus={onFocus}
 				onBlur={onBlur}
-				className="auth-lock-field h-[52px] w-full rounded-full border-[1.2px] border-white/[0.13] bg-[rgb(var(--ds-native-surface))] px-5 text-center text-base font-normal text-[rgb(var(--ds-native-bone))] caret-[rgb(var(--ds-native-purple-bright))] outline-none transition-[border-color,box-shadow,opacity] duration-press ease-ds-out placeholder:text-[rgb(var(--ds-native-muted))]/55 focus:border-[rgb(var(--ds-native-purple))] focus:shadow-[0_0_0_1px_rgb(120_48_255_/_0.12)] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+				className="auth-lock-field h-[52px] w-full rounded-full border-[1.2px] border-white/[0.13] bg-[rgb(var(--ds-native-surface))] px-5 text-center text-base font-normal text-[rgb(var(--ds-native-bone))] caret-[rgb(var(--ds-native-purple-bright))] outline-none transition-[border-color,box-shadow,opacity] duration-press ease-ds-out placeholder:text-[rgb(var(--ds-native-muted))] focus:border-[rgb(var(--ds-native-purple))] focus:shadow-[0_0_0_1px_rgb(120_48_255_/_0.12)] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
 			/>
 		</label>
 	);
@@ -85,6 +86,15 @@ function NativeLoginHero({ isEditing }: { isEditing: boolean }) {
 	const fadeRef = useRef<HTMLDivElement>(null);
 	const progressFrameRef = useRef<number | null>(null);
 	const shouldReduceMotion = useReducedMotion();
+
+	const [canLoadVideo, setCanLoadVideo] = useState(false);
+	useEffect(() => {
+		const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const update = () => setCanLoadVideo(!preference.matches);
+		update();
+		preference.addEventListener("change", update);
+		return () => preference.removeEventListener("change", update);
+	}, []);
 
 	const stopProgressLoop = useCallback(() => {
 		if (progressFrameRef.current !== null) {
@@ -149,14 +159,14 @@ function NativeLoginHero({ isEditing }: { isEditing: boolean }) {
 			document.removeEventListener("visibilitychange", syncPlaybackWithPage);
 			stopProgressLoop();
 		};
-	}, [shouldReduceMotion, stopProgressLoop, updateProgressFade]);
+	}, [canLoadVideo, shouldReduceMotion, stopProgressLoop, updateProgressFade]);
 
 	return (
 		<div
 			aria-hidden="true"
 			className="relative aspect-[1078/978] w-full overflow-hidden"
 		>
-			<video
+			{canLoadVideo ? <video
 				ref={videoRef}
 				muted
 				playsInline
@@ -188,7 +198,9 @@ function NativeLoginHero({ isEditing }: { isEditing: boolean }) {
 					type='video/quicktime; codecs="hvc1"'
 				/>
 				<source src="/auth/gweilo-login-hero.mp4" type="video/mp4" />
-			</video>
+			</video> : (
+				<Image src="/auth/gweilo-login-hero-poster.jpg" alt="" fill sizes="100vw" unoptimized className="object-contain" />
+			)}
 
 			<div
 				ref={fadeRef}
