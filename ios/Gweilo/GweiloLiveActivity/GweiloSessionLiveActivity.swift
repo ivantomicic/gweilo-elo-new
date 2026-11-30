@@ -61,6 +61,7 @@ struct GweiloSessionLiveActivity: Widget {
 }
 
 private struct LockScreenSessionView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let state: GweiloSessionActivityAttributes.ContentState
 
     var body: some View {
@@ -73,19 +74,12 @@ private struct LockScreenSessionView: View {
                         SessionSignature(isLive: true)
                     }
 
-                    if state.currentRound < state.totalRounds,
-                       let next = state.nextMatchups, !next.isEmpty {
-                        ViewThatFits(in: .vertical) {
-                            VStack(alignment: .leading, spacing: 7) {
-                                currentMatchups
-                                NextRoundFooter(matchups: next)
-                            }
-                            .fixedSize(horizontal: false, vertical: true)
+                    MatchupList(matchups: state.matchups)
 
-                            currentMatchups
-                        }
-                    } else {
-                        currentMatchups
+                    if typeSize < .xxLarge, state.currentRound < state.totalRounds,
+                       let next = state.nextMatchups, !next.isEmpty {
+                        NextRoundFooter(matchups: next)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             } else {
@@ -95,10 +89,6 @@ private struct LockScreenSessionView: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 10)
         .accessibilityElement(children: .contain)
-    }
-
-    private var currentMatchups: some View {
-        MatchupList(matchups: state.matchups)
     }
 }
 
