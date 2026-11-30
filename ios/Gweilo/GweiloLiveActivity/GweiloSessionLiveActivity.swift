@@ -82,6 +82,8 @@ private struct LockScreenSessionView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                .frame(maxHeight: 140)
+                .fixedSize(horizontal: false, vertical: true)
             } else {
                 FinishedSessionContent(state: state)
             }
